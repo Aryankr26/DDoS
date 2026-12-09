@@ -1,0 +1,31 @@
+﻿# Raw datasets (large)
+01-12/
+03-11/
+*.zip
+
+# Office temp/lock files
+.~lock.*
+~$*
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# Build artifacts
+*.exe
+*.obj
+*.pdb
+
+# Generated large outputs (keep key summaries)
+derived/*_predictions.csv
+derived/cpp_openmp_6.csv
+derived/cpp_sequential.csv
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,3 @@
+mode,threads,flows,windows,unique_edges,parse_seconds,aggregate_seconds,merge_seconds,output_seconds,total_seconds,flows_per_second
+sequential,1,70427637,10355,58869,114.1308825,0.4354622,0.0156582,0.0882906,114.8465198,613232.6615
+openmp,6,70427637,10355,58869,132.4212752,0.3714912,0.0796531,0.0964334,133.3563671,528116.0437
