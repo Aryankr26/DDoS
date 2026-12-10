@@ -1,6 +1,7 @@
 #include <algorithm>
 #include <array>
 #include <chrono>
+#include <charconv>
 #include <cctype>
 #include <cmath>
 #include <cstdint>
@@ -151,9 +152,14 @@ std::string_view trim(std::string_view value) {
 
 double parseNumber(std::string_view value, const std::string& field) {
     const std::string text(trim(value));
-    std::size_t consumed = 0;
-    const double result = std::stod(text, &consumed);
-    if (consumed != text.size() || !std::isfinite(result)) {
+    double result = 0;
+    const auto parsed = std::from_chars(
+        text.data(),
+        text.data() + text.size(),
+        result,
+        std::chars_format::general);
+    if (parsed.ec != std::errc{} || parsed.ptr != text.data() + text.size() ||
+        !std::isfinite(result)) {
         throw std::runtime_error("Invalid numeric value in " + field);
     }
     return result;

@@ -1,0 +1,172 @@
+# CUDA graph aggregation
+
+## Status
+
+The CUDA source, build/run scripts, and correctness runner are implemented for
+the existing 20,000-flow smoke fixture at `D:\HPC\cluster-smoke`. Local CUDA
+compilation and execution are unavailable because neither `nvcc` nor an
+alternate CUDA compiler is installed on the Windows workstation. The user
+reports successful PARAM Rudra CUDA compilation and SLURM resource allocation.
+Jobs 191409 and 191412 failed before correctness validation because the
+`python` command was unavailable and the available Python 3.6.8 does not accept
+the runner's former `text=True` and `capture_output=True` arguments. The runner
+and batch script now support the available Python 3.6 runtime; CUDA correctness
+remains unverified until the corrected smoke job passes.
+
+## Python compatibility
+
+The cluster test runner uses `stdout=subprocess.PIPE`,
+`stderr=subprocess.PIPE`, and `universal_newlines=True`, supported by Python
+3.6. The SLURM script invokes `python3` explicitly and prints its version.
+Other project Python scripts were audited for Python 3.6 syntax and standard
+library APIs; the smoke-fixture helper now invokes its reference builder with
+`sys.executable` rather than assuming a `python` command is installed.
+
+## Semantics to preserve
+
+- Each flow belongs to a capture-scoped window starting at the timestamp
+  floored to a five-second boundary.
+- A directed edge key is `(capture, window_start, source_ip, destination_ip)`.
+- A window label is positive if any row in the window has a label other than
+  `BENIGN`.
+- Packet/byte flow weights sum forward and backward counts. Duration is the
+  input `Flow Duration`.
+- The output retains the exact 19-column schema and feature definitions used
+  by `build_graph_windows.py` and `graph_common.hpp`.
+
+## Sparse aggregation strategy and trade-offs
+
+The CPU reads and parses each CSV row, interns IP addresses and window keys to
+32-bit IDs, and sends bounded chunks of compact flow records to the GPU. The
+GPU inserts each record into two per-chunk open-addressed hash tables: one
+keyed by the full `(window_id, source_id, destination_id)` tuple and one keyed
+by `window_id`. Full keys are compared after hashing, so hash collisions only
+cause probing; they never combine distinct graph entities. The table capacity
+is a power of two sized for at most a 0.5 load factor. Unique slots are
+compacted and copied back; CPU hash maps merge them across chunks and files.
+
+This avoids a dense adjacency matrix and bounds device workspace by the
+configured chunk size. Both tables are sized to at least twice the maximum
+number of possible entries in a chunk (maximum load factor 0.5). It also avoids
+global sorting and its temporary workspace. The trade-off is atomic contention for repeated/hot edges and
+nondeterministic order of floating-point additions. Flow and edge counts use
+64-bit integers; traffic and duration sums use FP64 atomics. The verified A100
+supports native FP64 atomic addition. Integer results are exact; floating-point
+results are checked with the existing validator tolerance. CUDA kernel errors,
+table overflow, and CUDA runtime failures terminate the run explicitly.
+
+CPU finalization reuses `graph::writeGraphOutput`, which computes node/edge
+degrees, concentration features, labels, sorting, and CSV serialization
+consistently with the established implementation.
+
+## Work split
+
+**CPU:** file discovery, line reading, CIC-specific CSV parsing, timestamp
+window flooring, IP/window interning, chunk formation, cross-chunk/file merge,
+final graph feature calculation, output writing, and validation.
+
+**GPU:** full-tuple directed-edge aggregation, per-window count/label/traffic/
+duration aggregation, and compaction of unique per-chunk summaries.
+
+No raw flow rows or IP strings are copied to the device.
+
+## Instrumentation
+
+The benchmark row reports CSV reading/parsing, CPU preprocessing, CUDA buffer
+setup, host-to-device transfer, GPU aggregation kernels, device-to-host
+transfer, graph finalization, end-to-end wall time, flows/second, and the
+high-water mark of explicitly allocated GPU work buffers. CUDA events measure
+copy and GPU-device intervals; each interval is synchronized before its event
+elapsed time is read. The memory figure excludes CUDA context/runtime
+allocations and describes this process's tracked work buffers. Do not compare
+the smoke run's timings to full sequential or OpenMP timings.
+
+## Validation plan
+
+`tests/test_gpu_correctness.py` runs the 20,000-flow fixture with both a
+non-dividing chunk size and a larger chunk size, validating each output against
+the independent Python reference. It also checks that empty capture folders
+produce a header-only 19-column output. The dataset itself contains duplicate
+directed edges across files; the small chunk run exercises merging repeated
+edges across chunks as well.
+
+The user reports the CUDA source compiles on PARAM Rudra. The implementation
+is not considered correct until these tests pass there. No cluster connection
+or job submission is performed by the local assistant.
+
+## Manual PARAM Rudra commands
+
+Transfer only the changed Python/SLURM files and updated documentation. The
+CUDA source and executable do not need to be recopied or rebuilt; the smoke
+data is already present at `/home/amitkumar/hpc_cluster/data/cluster-smoke`.
+
+From PowerShell, transfer only the required files (set `$ClusterHost` to the
+same SSH host or alias used for your authenticated PARAM Rudra login):
+
+```powershell
+$ClusterHost = "amitkumar@YOUR_VERIFIED_LOGIN_HOST"
+$RemoteRoot = "/home/amitkumar/hpc_cluster"
+scp -P 4422 D:\HPC\hpc_cluster\scripts\run_gpu.slurm "${ClusterHost}:$RemoteRoot/scripts/"
+scp -P 4422 D:\HPC\hpc_cluster\tests\test_gpu_correctness.py D:\HPC\hpc_cluster\tests\prepare_smoke_fixture.py "${ClusterHost}:$RemoteRoot/tests/"
+scp -P 4422 D:\HPC\hpc_cluster\reports\GPU_IMPLEMENTATION.md D:\HPC\hpc_cluster\reports\EXPERIMENT_LOG.md "${ClusterHost}:$RemoteRoot/reports/"
+scp -P 4422 D:\HPC\hpc_cluster\README_CLUSTER.md "${ClusterHost}:$RemoteRoot/"
+scp -P 4422 D:\HPC\hpc_cluster\ENVIRONMENT_VERIFICATION.md "${ClusterHost}:$RemoteRoot/"
+```
+
+Do not copy the full dataset. If `scp` on port 4422 remains
+unavailable as previously reported, use the same authenticated SSH transport
+that succeeded for the fixture transfer. This PowerShell tar-over-SSH fallback
+streams only the files listed below and expands them under `/home/amitkumar`:
+
+```powershell
+$Files = @(
+  "hpc_cluster/scripts/run_gpu.slurm",
+  "hpc_cluster/tests/test_gpu_correctness.py",
+  "hpc_cluster/tests/prepare_smoke_fixture.py",
+  "hpc_cluster/reports/GPU_IMPLEMENTATION.md",
+  "hpc_cluster/reports/EXPERIMENT_LOG.md",
+  "hpc_cluster/README_CLUSTER.md",
+  "hpc_cluster/ENVIRONMENT_VERIFICATION.md"
+)
+tar.exe -czf - -C D:\HPC @Files | ssh.exe -p 4422 $ClusterHost "tar -xzf - -C /home/amitkumar"
+```
+
+Use the already verified host/port from your authenticated login, and do not
+run this transfer from the assistant environment.
+
+On the authenticated cluster terminal:
+
+```bash
+cd "$HOME/hpc_cluster"
+module load compiler/gcc/12.3 cuda/12.3
+python3 --version
+python3 -m py_compile src/graph_reference_validation.py tests/test_gpu_correctness.py tests/prepare_smoke_fixture.py
+python3 -m unittest discover -s tests -p 'test_graph_reference_validation.py'
+```
+
+Only Python and the batch script changed after the reported successful CUDA
+compile, so no rebuild is needed. Dry-run the updated job:
+
+```bash
+export DATA_DIR="$HOME/hpc_cluster/data/cluster-smoke"
+export RESULTS_DIR="$HOME/hpc_cluster/results/gpu_smoke"
+mkdir -p "$RESULTS_DIR"
+sbatch --test-only scripts/run_gpu.slurm
+```
+
+Submit only if the exact dry-run passes:
+
+```bash
+sbatch scripts/run_gpu.slurm
+sacct -j JOBID --format=JobID,State,ExitCode,Elapsed
+python3 src/graph_reference_validation.py \
+  --reference "$DATA_DIR/reference_graph_windows.csv" \
+  --candidate "$RESULTS_DIR/gpu-correctness-JOBID/gpu-output-997.csv"
+python3 src/graph_reference_validation.py \
+  --reference "$DATA_DIR/reference_graph_windows.csv" \
+  --candidate "$RESULTS_DIR/gpu-correctness-JOBID/gpu-output-65536.csv"
+```
+
+Replace `JOBID` with the submitted job ID. The batch correctness runner also
+checks the empty-input output and both benchmark rows. Do not start a
+full-dataset run or make a GPU speedup claim from this smoke test.

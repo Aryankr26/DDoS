@@ -2,6 +2,10 @@
 01-12/
 03-11/
 *.zip
+*.tar.gz
+
+# Smoke/test fixtures (generated)
+cluster-smoke/
 
 # Office temp/lock files
 .~lock.*
@@ -19,10 +23,17 @@ venv/
 *.obj
 *.pdb
 
-# Generated large outputs (keep key summaries)
+# Generated large/noisy outputs (keep key summaries)
 derived/*_predictions.csv
 derived/cpp_openmp_6.csv
 derived/cpp_sequential.csv
+derived/cpp_*_v*.csv
+derived/cpp_*omp_*v*.csv
+derived/cpp_seq_*.csv
+derived/cpp_sequential_v*.csv
+derived/cpp_openmp_*_v*.csv
+derived/hpc_benchmark_v*.csv
+derived/hpc_repeat_v*.csv
 
 # OS/editor
 .DS_Store
