@@ -25,6 +25,7 @@ venv/
 
 # Generated large/noisy outputs (keep key summaries)
 derived/*_predictions.csv
+derived/run_*/
 derived/cpp_openmp_6.csv
 derived/cpp_sequential.csv
 derived/cpp_*_v*.csv

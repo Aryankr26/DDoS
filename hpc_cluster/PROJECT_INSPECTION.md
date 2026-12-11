@@ -4,6 +4,40 @@
 **Project root:** `D:\HPC`  
 **Scope:** Existing local baseline only. No cluster connection or cluster execution was attempted.
 
+## Current audit update (2026-12-11)
+
+The inspection below records the initial 2026-12-09 snapshot. Its working-tree
+and cluster-history statements describe that date; this update records the
+current verified state.
+
+- The local primary dataset contains 18 CIC-DDoS2019 CSV files (31,055,543,940
+  bytes). The full Python/SQLite build processed 70,427,637 flows and produced
+  10,355 windows and 19 columns. Its output matched
+  `derived\graph_windows.csv` byte-for-byte; the independent output validator
+  reported `max_abs_float_error=0`.
+- Both root and HPC OpenMP C++ sources compiled locally with GCC 16.1/OpenMP.
+  Their sequential and OpenMP smoke outputs, the shared C++ graph smoke, and
+  the Python builder matched the independent 20,000-flow reference across 84
+  windows and 19 columns with zero float error.
+- Python syntax checks and the two HPC reference-validator unit tests passed.
+  All 11 HPC compile/run/verification shell scripts passed `bash -n`.
+  Cross-capture evaluation, flow/graph ablation, threshold tuning, and
+  threshold-stability workflows all ran on the 10,355-window reference. Their
+  results contained the expected 6, 18, 18, 54, and 18 rows respectively, with
+  finite numeric metrics. Local versions were Python 3.13.7, NumPy 2.3.2,
+  pandas 2.3.2, and scikit-learn 1.7.2.
+- PARAM Rudra MPI, Hybrid, and CUDA smoke/representative-subset results are
+  documented in `README_CLUSTER.md` and `reports\PERFORMANCE_REPORT.md`.
+  Full-dataset cluster timings remain blocked by exhausted home storage and
+  unavailable writable scratch; subset results must not be presented as
+  full-dataset performance.
+- The local environment has no `mpicxx` or `nvcc`, so MPI/CUDA were not
+  rebuilt locally. Their builds and executions rely on the recorded PARAM
+  Rudra job evidence.
+- The untracked `DDoS Dataset\` folder contains additional CIC capture copies
+  and a separate NF-CICIDS2018 dataset; it was not used by this workflow.
+  Untracked user research files were preserved and not added to Git.
+
 ## 1. Project state inspected
 
 The project is a CIC-DDoS2019 graph-window feature pipeline and cross-capture DDoS classification study. The local tree contains raw captures in `01-12\` and `03-11\`, their ZIP archives, the Python graph reference and ML scripts, the C++ OpenMP benchmark, and derived datasets/results.

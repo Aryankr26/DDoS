@@ -23,17 +23,77 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-## Usage
+## Reproducible workflow
+
+The scripts refuse to overwrite existing outputs. From PowerShell, create a
+fresh output directory and pass explicit paths through each stage:
+
 ```powershell
-python build_graph_windows.py --input . --output derived/graph_windows.csv
-python evaluate_models.py --input derived/graph_windows.csv --results derived/cross_capture_results.csv --predictions derived/cross_capture_predictions.csv
-python evaluate_ablation.py --input derived/graph_windows.csv
-python tune_thresholds.py --input derived/graph_windows.csv
-python threshold_stability.py --input derived/graph_windows.csv
+$run = "derived\run_$(Get-Date -Format yyyyMMdd_HHmmss)"
+if (Test-Path $run) { throw "Choose a new output directory: $run" }
+
+python build_graph_windows.py --input . --output "$run\graph_windows.csv"
+python evaluate_models.py `
+  --input "$run\graph_windows.csv" `
+  --results "$run\cross_capture_results.csv" `
+  --predictions "$run\cross_capture_predictions.csv"
+python evaluate_ablation.py `
+  --input "$run\graph_windows.csv" `
+  --results "$run\ablation_results.csv" `
+  --predictions "$run\ablation_predictions.csv"
+python tune_thresholds.py `
+  --input "$run\graph_windows.csv" `
+  --results "$run\threshold_results.csv" `
+  --predictions "$run\threshold_predictions.csv"
+python threshold_stability.py `
+  --input "$run\graph_windows.csv" `
+  --results "$run\threshold_stability_results.csv" `
+  --summary "$run\threshold_stability_summary.csv" `
+  --predictions "$run\threshold_stability_predictions.csv"
 ```
+
+For a small reference-backed smoke test, create a fixture and validate a
+separate build:
+
+```powershell
+$smoke = "$run\cluster-smoke"
+python hpc_cluster\tests\prepare_smoke_fixture.py `
+  --input-root . --output-root $smoke `
+  --reference-builder .\build_graph_windows.py
+python build_graph_windows.py --input $smoke --output "$run\smoke-output.csv" --chunk-size 997
+python hpc_cluster\src\graph_reference_validation.py `
+  --reference "$smoke\reference_graph_windows.csv" `
+  --candidate "$run\smoke-output.csv"
+```
+
+Run the HPC reference-validator unit tests from the HPC project directory:
+
+```powershell
+Push-Location hpc_cluster
+python -m unittest discover -s tests -t . -p "test_*.py" -v
+Pop-Location
+```
+
+## Method
+
+`build_graph_windows.py` creates capture-scoped, five-second windows. A window
+is labelled DDoS if any flow label is not `BENIGN`; the output has 19 columns
+(three identifiers/target columns and 16 graph/traffic features). The
+classifier evaluates both capture-day holdout directions with logistic
+regression, random forest, and MLP. Flow-volume and graph-only ablations are
+reported separately. Threshold tuning uses a chronological validation tail
+from the training capture; threshold-stability results use expanding
+chronological folds. Threshold tuning can reduce held-out balanced accuracy;
+compare tuned metrics with the fixed-0.5 baseline in the result files. These
+saved metrics are research comparisons, not evidence of production detection
+performance.
 
 ## Current snapshot (derived)
 - `graph_windows.csv`: 10,355 windows (`01-12` 5,482, `03-11` 4,873).
+- The full local build processed all 18 CIC-DDoS2019 CSVs (70,427,637 flows).
+  It reproduced `derived\graph_windows.csv` byte-for-byte and passed the
+  10,355-window, 19-column validator. This validates local feature generation,
+  not full-scale cluster performance.
 - Cross-capture baselines: `cross_capture_results.csv`.
 - HPC/OpenMP benchmark summary: `hpc_benchmark_summary.csv` / `hpc_thread_scaling.csv`.
 - PARAM Rudra representative-subset benchmarks (36,062,303 flows; 9 of 18 CSV files):
@@ -48,6 +108,9 @@ python threshold_stability.py --input derived/graph_windows.csv
   indicative and not statistically robust.
 - MPI, Hybrid, OpenMP, and GPU outputs each matched the sequential output across
   5,530 windows and 19 columns with maximum absolute float error 0.
-- The full 18-file, 70,427,637-flow input could not be staged: home filesystem
-  space/inodes were exhausted and `/scratch/amitkumar` is not writable. These are
-  representative-subset results, not full-dataset benchmark results.
+- The full 18-file, 70,427,637-flow input was not staged on PARAM: home
+  filesystem space/inodes were exhausted and `/scratch/amitkumar` is not
+  writable. Cluster timings remain representative-subset results.
+
+See [HPC cluster documentation](hpc_cluster/README_CLUSTER.md) for the MPI,
+hybrid, CUDA, cluster validation, and storage status.
