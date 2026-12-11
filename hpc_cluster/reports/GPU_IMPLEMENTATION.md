@@ -28,17 +28,18 @@ library APIs; the smoke-fixture helper now invokes its reference builder with
 | Dataset discovery | 18 `.csv` files; 1 `.csv#` lock file excluded |
 | PARAM Rudra CUDA build | Passed |
 | PARAM Rudra CUDA correctness | Passed against independent Python reference |
-| GPU smoke throughput | 67,297 flows/s at 997; 92,994 flows/s at 65536 |
-| GPU speedup | Not claimed; no matched full-dataset baseline |
-| Full-dataset benchmark | Blocked by approved storage |
+| CUDA smoke correctness | Passed: 20,000 flows, two chunk sizes, empty input |
+| Representative subset | 36,062,303 flows; benchmarked on A100 |
+| End-to-end speedup vs sequential | 1.077x for the single isolated subset repeat (30.281 s vs 32.608 s) |
+| Full 18-file benchmark | Blocked by exhausted home storage/inodes and no writable project path |
 
-## Verified representative-subset benchmarks
+## First representative-subset benchmark set (co-scheduled)
 
-The `/home/amitkumar` filesystem could hold 9 of 18 CSV files safely within
-the available quota: 36,062,303 flows, 5,530 capture-scoped windows, and
-29,171 unique directed edges.
+The `/home/amitkumar` filesystem allowed staging only 9 of 18 CSV files before
+available blocks and inodes were exhausted: 36,062,303 flows, 5,530
+capture-scoped windows, and 29,171 unique directed edges.
 
-| Implementation | Allocated shape | End-to-end seconds | Flows/s | Speedup vs sequential |
+| Implementation | Allocated shape | End-to-end seconds | Flows/s | Observed ratio vs sequential |
 |---|---:|---:|---:|---:|
 | Sequential | 1 thread | 32.08778762 | 1,123,863.802 | 1.000x |
 | OpenMP | 8 threads | 19.03731105 | 1,894,296.044 | 1.686x |
@@ -46,17 +47,32 @@ the available quota: 36,062,303 flows, 5,530 capture-scoped windows, and
 | Hybrid | 4 ranks x 2 threads | 9.963023575 | 3,619,614.340 | 3.221x |
 | CUDA A100 | 1 GPU, 65,536 chunk | 30.176437077 | 1,195,048.405 | 1.063x |
 
-The CUDA phase times were: CSV parsing 20.4171871888 s, CPU preprocessing
-4.3502045882 s, buffer setup 1.962030966 s, host-to-device 0.123450016014 s,
-kernel 0.319588959754 s, device-to-host 0.00712409599731 s, and graph
-finalization 0.084641156 s. Peak tracked GPU work-buffer memory was
+## Serially scheduled repeat
+
+Jobs 191670, 191672, 191673, and 191674 were submitted and completed one at a
+time to reduce CPU/file-system contention. Each job exited `0:0`.
+
+| Implementation | Shape | Job | End-to-end seconds | Flows/s | Ratio vs sequential |
+|---|---|---:|---:|---:|---:|
+| Sequential | 1 thread | 191670 | 32.60798683 | 1,105,934.665 | 1.000x |
+| OpenMP | 8 threads | 191670 | 19.89018096 | 1,813,070.634 | 1.639x |
+| MPI | 8 ranks | 191672 | 7.726175687 | 4,667,548.922 | 4.220x |
+| Hybrid | 4 ranks x 2 threads | 191673 | 10.63840108 | 3,389,823.594 | 3.065x |
+| CUDA A100 | 1 GPU, 65,536 chunk | 191674 | 30.280616273 | 1,190,936.891 | 1.077x faster than sequential |
+
+CUDA repeat phase times: CSV parsing 20.4202767296 s, CPU preprocessing
+4.4261539612 s, buffer setup 1.972063273 s, host-to-device 0.123527487837 s,
+kernel 0.320725887656 s, device-to-host 0.00718476799643 s, and graph
+finalization 0.084928104 s. Peak tracked GPU work-buffer memory was
 19,922,956 bytes.
 
 OpenMP, MPI, Hybrid, and CUDA outputs matched the sequential output across
-5,530 windows and 19 columns with maximum absolute float error 0. The GPU
-speedup is computed against the matched sequential end-to-end run, not against
-its 0.3196 s kernel-only interval. These are representative-subset cluster
-results, not 70,427,637-flow full-dataset results.
+5,530 windows and 19 columns with maximum absolute float error 0. GPU elapsed
+time is compared with sequential end-to-end time, not its kernel-only interval.
+The first set was co-scheduled; the second was serially scheduled. Only one
+serial repeat was completed before home filesystem blocks/inodes were
+exhausted, so these observed ratios are indicative, not statistical claims.
+These are representative-subset cluster results, not 70,427,637-flow results.
 
 ## Verified smoke results
 
@@ -74,11 +90,11 @@ throughput, scaling, or a speedup over sequential/OpenMP/MPI implementations.
 
 ## Final project status
 
-The implementation and supporting scripts are complete and the 20,000-flow
-CUDA smoke milestone passed. The remaining project milestone is obtaining
-approved full-dataset storage and then running repeated, matched full-data
-correctness and performance experiments. Do not start a full-dataset run until
-such storage is available.
+The implementation and supporting scripts are complete. CUDA smoke correctness
+passed, and the 36.1M-flow representative subset has been benchmarked with
+parity across implementations. The remaining project milestone is obtaining
+authorized storage for the full 18-file dataset and then running full-data
+correctness plus repeated serially scheduled performance experiments.
 
 ## Semantics to preserve
 

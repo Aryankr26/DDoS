@@ -74,7 +74,7 @@ The raw capture CSVs are large and are not tracked by Git. Do not transfer the Z
 
 Locally, `g++` and Python are available. `mpicxx`, `mpic++`, `mpiexec`, `nvcc`, and `nvidia-smi` were not found on the local PATH during this inspection. The OpenMP baseline was previously compiled and run locally.
 
-Cluster details were supplied from the user's authenticated terminal and are recorded separately in `ENVIRONMENT_VERIFICATION.md`; they were not independently queried by this assistant. MPI and hybrid compilation succeeded on PARAM Rudra, and CPU/MPI/hybrid scheduler dry-runs passed. GPU probe job 191383 successfully launched a trivial kernel from `SLURM_SUBMIT_DIR`, but required a site-specific `/usr/include` workaround. MPI/hybrid passed a 20,000-flow independent-reference smoke test; an approved full-data storage location and repeated full-data benchmarks remain outstanding.
+Cluster details are recorded in `ENVIRONMENT_VERIFICATION.md`. CPU, MPI, hybrid, and CUDA jobs completed on PARAM Rudra. CUDA correctness passed the independent 20,000-flow reference smoke. A 9-file/36,062,303-flow representative subset was benchmarked across sequential, OpenMP, MPI, hybrid, and GPU; outputs matched across all methods. One isolated repeat set was completed, but a second repeat and the full 18-file experiment remain blocked by exhausted home space/inodes and lack of write permission to `/scratch/amitkumar`.
 
 ### MPI and module discovery
 

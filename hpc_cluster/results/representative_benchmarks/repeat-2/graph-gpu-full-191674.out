@@ -1,0 +1,36 @@
+==========================================
+SLURM_CLUSTER_NAME = paramrudra
+SLURM_ARRAY_JOB_ID = 
+SLURM_ARRAY_TASK_ID = 
+SLURM_ARRAY_TASK_COUNT = 
+SLURM_ARRAY_TASK_MAX = 
+SLURM_ARRAY_TASK_MIN = 
+SLURM_JOB_ACCOUNT = cdacd
+SLURM_JOB_ID = 191674
+SLURM_JOB_NAME = graph-gpu-full
+SLURM_JOB_NODELIST = rdgpu01
+SLURM_JOB_USER = amitkumar
+SLURM_JOB_UID = 56311
+SLURM_JOB_PARTITION = gpu
+SLURM_TASK_PID = 495288
+SLURM_SUBMIT_DIR = /home/amitkumar/hpc_cluster
+SLURM_CPUS_ON_NODE = 1
+SLURM_NTASKS = 1
+SLURM_TASK_PID = 495288
+==========================================
+=== GPU allocation ===
+rdgpu01
+name, memory.total [MiB], driver_version
+NVIDIA A100 80GB PCIe, 81920 MiB, 545.23.06
+CUDA_DEVICE=NVIDIA A100 80GB PCIe compute_capability=8.0
+/home/amitkumar/hpc_cluster/data/full_dataset/01-12/DrDoS_DNS.csv rows=5074413
+/home/amitkumar/hpc_cluster/data/full_dataset/01-12/DrDoS_MSSQL.csv rows=4524498
+/home/amitkumar/hpc_cluster/data/full_dataset/01-12/DrDoS_NetBIOS.csv rows=4094986
+/home/amitkumar/hpc_cluster/data/full_dataset/01-12/DrDoS_SNMP.csv rows=5161377
+/home/amitkumar/hpc_cluster/data/full_dataset/01-12/DrDoS_UDP.csv rows=3136802
+/home/amitkumar/hpc_cluster/data/full_dataset/03-11/MSSQL.csv rows=5775786
+/home/amitkumar/hpc_cluster/data/full_dataset/03-11/Portmap.csv rows=191694
+/home/amitkumar/hpc_cluster/data/full_dataset/03-11/Syn.csv rows=4320541
+/home/amitkumar/hpc_cluster/data/full_dataset/03-11/UDP.csv rows=3782206
+GPU_METRICS device="NVIDIA A100 80GB PCIe" flows=36062303 windows=5530 unique_edges=29171 csv_read_parse_seconds=20.42027673 cpu_preprocessing_seconds=4.426153961 cuda_buffer_setup_seconds=1.972063273 host_to_device_seconds=0.1235274878 cuda_kernel_seconds=0.3207258877 device_to_host_seconds=0.007184767996 graph_finalization_seconds=0.084928104 total_seconds=30.28061627 flows_per_second=1190936.891 peak_gpu_memory_bytes=19922956
+output=/home/amitkumar/hpc_cluster/results/repeat-2/gpu-full-191674.csv

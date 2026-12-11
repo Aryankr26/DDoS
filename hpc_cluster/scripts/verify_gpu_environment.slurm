@@ -11,7 +11,7 @@
 
 set -euo pipefail
 
-module load compiler/gcc/12.3 cuda/12.3
+module load compiler/gcc/12.3 compiler/openmpi/4.1.5 cuda/12.3
 
 printf '%s\n' '=== NODE & GPU ==='
 hostname

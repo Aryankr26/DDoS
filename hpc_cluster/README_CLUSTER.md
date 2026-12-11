@@ -9,12 +9,12 @@ This directory is the cluster-preparation area for the research project. It keep
 - MPI and hybrid sources: compiled and completed both a synthetic smoke and a 20,000-flow sample run on PARAM Rudra. The sample outputs exactly matched an independently generated Python reference across 84 windows and 19 columns.
 - PARAM Rudra modules and limits: supplied by the user; details are recorded in `ENVIRONMENT_VERIFICATION.md`.
 - CUDA: GPU probe job 191383 successfully launched a trivial kernel on an A100 80GB (compute capability 8.0), returning `CUDA_KERNEL_RESULT=73`. It required a site-specific include-path workaround; see `ENVIRONMENT_VERIFICATION.md`.
-- Scheduler dry-runs passed for CPU, MPI, and hybrid shapes of 8 processors on one `standard` node. No meaningful performance benchmark has run on the cluster.
+- Scheduler dry-runs passed for CPU, MPI, and hybrid shapes of 8 processors on one `standard` node. Representative-subset performance runs and one serial repeat are documented in `reports/PERFORMANCE_REPORT.md`; the complete 18-file benchmark has not run.
 - Synthetic smoke jobs 191389 (8-rank MPI) and 191390 (4 ranks × 2 threads) completed with exit code 0.
 - Independent-reference jobs 191404 (8-rank MPI) and 191405 (4 ranks × 2 threads) completed with exit code 0; both matched the Python reference with zero float error. Their tiny timings are not performance evidence.
 - CUDA graph-processing source, compile/run scripts, and correctness runner are complete. The corrected 20,000-flow smoke passed on PARAM Rudra with job 191563 on `rdgpu01`/NVIDIA A100 80GB PCIe. Both chunk sizes produced 84 windows, 19 columns, 528 edges, and zero maximum float error; the independent Python reference passed for both, and empty input passed. This is a correctness milestone, not a full-dataset benchmark or GPU scaling result.
-- Representative-subset full benchmark jobs 191626-191629 completed on PARAM Rudra. The staged subset contains 9 CSV files and 36,062,303 flows, selected because the home filesystem could not hold all 18 files. Sequential, OpenMP-8, MPI-8, Hybrid-4x2, and A100 GPU outputs all contain 5,530 windows and 19 columns and matched the sequential output with maximum float error 0.
-- Dataset storage: raw captures remain on the user's Windows machine. `/home/amitkumar/hpc_cluster/results` is writable for small smoke-test outputs; no approved full-data scratch location has been identified.
+- Representative-subset benchmark jobs 191626-191629 and serial repeats 191670, 191672-191674 completed on PARAM Rudra. The staged subset contains 9 CSV files and 36,062,303 flows from both capture folders. The full 18-file dataset remains unstaged because home storage/inodes are exhausted and `/scratch/amitkumar` is not writable. Outputs contain 5,530 windows and 19 columns; OpenMP, MPI, Hybrid, and CUDA matched sequential with maximum float error 0.
+- Dataset storage: 9 of 18 CSVs are staged under `data/representative_subset`; the full captures remain local. The home filesystem has exhausted its available blocks/inodes, and `/scratch/amitkumar` is not writable. No alternative project storage has been identified.
 
 ## Architecture
 
@@ -28,7 +28,7 @@ The first CPU jobs are deliberately single-node and capped at 8 CPU tasks, a sha
 
 Set `DATA_DIR` to the verified dataset root containing `01-12/` and `03-11/`. Set `RESULTS_DIR` to a verified writable directory. The SLURM scripts fail before running if either location is missing or invalid; they do not guess a scratch path.
 
-`data/reference_graph_windows.csv` is the full-data correctness oracle copied from the local validated output. Synthetic and 20,000-flow independent-reference smoke tests have passed. The sample fixture is at `/home/amitkumar/hpc_cluster/data/cluster-smoke`; the raw ZIP archives and full captures are not on the cluster. Do not stage them into home; obtain an approved project/scratch path first.
+`data/reference_graph_windows.csv` is the full-data correctness oracle copied from the local validated output. Synthetic and 20,000-flow independent-reference smoke tests have passed. A 9-file representative subset is staged at `/home/amitkumar/hpc_cluster/data/representative_subset`; the other 9 input CSVs and raw ZIP archives are not on the cluster. Home is out of space/inodes and `/scratch/amitkumar` is not writable. Obtain an authorized storage location before staging the remaining captures.
 
 ## Build and smoke validation
 
@@ -65,10 +65,11 @@ sbatch --test-only scripts/run_gpu.slurm
 Submit `scripts/run_gpu.slurm` only after reviewing a successful dry-run.
 It validates chunk sizes 997 and 65536 against the independent reference, checks
 empty input, and records timing and tracked GPU work-buffer memory. Verified
-smoke job 191563 passed both chunks and empty input. Its timings and memory
-usage are smoke-test measurements, not full-dataset throughput or speedup evidence.
+smoke job 191563 passed both chunks and empty input. Representative-subset GPU
+benchmark job 191629 and isolated repeat 191674 also passed parity against
+sequential. Neither is a full 18-file benchmark.
 
-The shared non-MPI graph logic has a local smoke harness under `tests/`. Both synthetic parity and independent Python-reference MPI/hybrid smoke tests have passed. Before full-data transfer or benchmark submission:
+The shared non-MPI graph logic has a local smoke harness under `tests/`. Synthetic parity and independent Python-reference smoke tests have passed. For the remaining full 18-file experiment:
 
 1. The validated 10,000-rows-per-capture fixture is documented at `D:\HPC\cluster-smoke` and transferred to `/home/amitkumar/hpc_cluster/data/cluster-smoke`. To reproduce it locally, use:
 
@@ -82,7 +83,7 @@ The shared non-MPI graph logic has a local smoke harness under `tests/`. Both sy
    The output root contains the two capture directories and `reference_graph_windows.csv`.
 2. The completed jobs 191404 and 191405 used this fixture. For reruns, set `DATA_DIR` to the transferred fixture root and `RESULTS_DIR` to a verified writable directory, then run `run_mpi.slurm` and `run_hybrid.slurm` with `sbatch`.
 3. Compare each output against `$DATA_DIR/reference_graph_windows.csv` using `python3 src/graph_reference_validation.py`. Require exact row/label/feature agreement within the validator's configured float tolerance.
-4. Only after approved full-data storage is available, run matched full-data correctness before timing.
+4. After authorized full-data storage is available, run full-data correctness first, then repeat matched benchmarks serially to avoid resource contention.
 
 ## Run policy
 
@@ -99,4 +100,4 @@ sbatch --test-only scripts/run_gpu.slurm
 sbatch --test-only scripts/run_gpu_full.slurm
 ```
 
-Only scheduler-test a workload; submit it after its inputs, output path, and validation plan are confirmed. The current scripts request one node and no more than 8 CPU tasks. CPU/MPI/hybrid scheduler dry-runs passed (jobs 191372–191374); MPI/hybrid correctness smoke jobs passed (191389–191390 and 191404–191405). No meaningful performance result has been established. The hybrid shape is 4 ranks × 2 threads. The GPU probe used one GPU for five minutes and passed as job 191383. Production wall time must remain at or below 12 hours and resource requests must be based on verified site limits.
+Only scheduler-test a workload; submit it after its inputs, output path, and validation plan are confirmed. The representative-subset cluster benchmark is documented in `reports/PERFORMANCE_REPORT.md`; it has one initial co-scheduled set plus one serial repeat per implementation. The repeat ratios are indicative, not statistically robust; a second isolated repeat set was blocked by the full home filesystem. Full 18-file timing is pending approved storage. The hybrid shape is 4 ranks × 2 threads. Production wall time must remain at or below 12 hours and resource requests must be based on verified site limits.
