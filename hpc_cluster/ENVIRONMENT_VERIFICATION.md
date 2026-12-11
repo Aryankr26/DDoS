@@ -11,7 +11,8 @@
 - The MPI and hybrid sources compiled successfully with zero reported errors using `scripts/compile_mpi.sh` and `scripts/compile_hybrid.sh`.
 - Scheduler dry-runs accepted the CPU baseline (job 191372), MPI (191373), and hybrid (191374) scripts, each requesting 8 processors on one `standard` node.
 - GPU probe job 191383 ran on `rdgpu01` and returned exit code 0 with `CUDA_DEVICE=NVIDIA A100 80GB PCIe compute_capability=8.0 memory_bytes=84986691584` and `CUDA_KERNEL_RESULT=73`.
-- The user reports that the CUDA graph executable compiled successfully and the GPU SLURM resource allocation was accepted. Jobs 191409 and 191412 then failed before correctness checks because the Python executable selection and Python 3.6 compatibility were not handled by the runner; those local script issues are fixed, but a successful CUDA correctness run is not yet reported.
+- The CUDA graph executable compiled successfully, and GPU SLURM resource allocation was accepted. Jobs 191409 and 191412 failed before correctness checks because of Python executable/3.6 compatibility issues; the runner and batch script fixes were applied. Smoke dry-run 191562 was accepted, and job 191563 completed successfully on `rdgpu01` with exit code 0:0.
+- CUDA smoke correctness passed for chunk sizes 997 and 65536: 20,000 flows, 84 windows, 528 unique edges, all 19 columns, and `max_abs_float_error=0` against the independent Python reference. Empty input also produced only the 19-column header and zero benchmark counts.
 - The compute node lacks `/usr/include` and SLURM spools scripts to `/var/share/slurm/d/`. The successful GPU probe required a dereferenced copy of login-node `/usr/include` staged at `$SLURM_SUBMIT_DIR/sys_inc`, then passed to nvcc as a host compiler `-idirafter` include directory. This is a site-specific workaround, not a general CUDA setup; seek a site-supported fix before relying on CUDA builds beyond the probe.
 - `/home/amitkumar/hpc_cluster/results` is writable and `/home/amitkumar` reported about 150 GB available. Keep this home location for source, the small smoke fixture, and modest results; do not assume it is suitable for the full raw dataset.
 - `/scratch` reports about 120 TB free, but creating `/scratch/amitkumar` returned `Permission denied`. No writable scratch/project directory has been identified.
@@ -20,9 +21,8 @@
 ## Still to verify
 
 1. Whether a project association has a permitted shared scratch directory for the raw captures and full benchmark outputs.
-2. Whether the successful include-path workaround is acceptable and reproducible for the CUDA graph build. The user reports the CUDA graph source compiled successfully with it.
-3. Whether the independent 20,000-flow CUDA correctness job passes after the Python 3.6-compatible runner fix. Jobs 191409 and 191412 did not reach correctness validation.
-4. Repeated, matched full-data benchmarks after storage is approved; no such run has started.
+2. Repeated, matched full-data benchmarks after storage is approved; no such run has started.
+3. Production GPU timings beyond the validated 20,000-flow smoke fixture.
 
 The probe in `scripts\verify_gpu_environment.slurm` is limited to one GPU and five minutes. It prints GPU/runtime details, compiles `src\cuda_environment_probe.cu`, and launches one trivial kernel. The successful run built in `SLURM_SUBMIT_DIR` and used the site-specific include workaround above. The probe is an environment check, not a production workload.
 

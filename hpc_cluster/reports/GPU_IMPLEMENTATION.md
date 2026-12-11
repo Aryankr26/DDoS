@@ -2,16 +2,10 @@
 
 ## Status
 
-The CUDA source, build/run scripts, and correctness runner are implemented for
-the existing 20,000-flow smoke fixture at `D:\HPC\cluster-smoke`. Local CUDA
-compilation and execution are unavailable because neither `nvcc` nor an
-alternate CUDA compiler is installed on the Windows workstation. The user
-reports successful PARAM Rudra CUDA compilation and SLURM resource allocation.
-Jobs 191409 and 191412 failed before correctness validation because the
-`python` command was unavailable and the available Python 3.6.8 does not accept
-the runner's former `text=True` and `capture_output=True` arguments. The runner
-and batch script now support the available Python 3.6 runtime; CUDA correctness
-remains unverified until the corrected smoke job passes.
+The CUDA source, build/run scripts, and correctness runner are implemented and
+validated with the existing 20,000-flow smoke fixture. PARAM Rudra CUDA graph
+dry-run 191562 was accepted. Job 191563 completed successfully on `rdgpu01`
+with an NVIDIA A100 80GB PCIe and exit code `0:0`.
 
 ## Python compatibility
 
@@ -21,6 +15,44 @@ The cluster test runner uses `stdout=subprocess.PIPE`,
 Other project Python scripts were audited for Python 3.6 syntax and standard
 library APIs; the smoke-fixture helper now invokes its reference builder with
 `sys.executable` rather than assuming a `python` command is installed.
+
+## Local completion matrix
+
+| Item | Result |
+|---|---|
+| CUDA implementation | Complete and compiled on PARAM Rudra |
+| Python 3.6 syntax audit | Passed for all project Python files |
+| Validator unit tests | 2 passed |
+| GPU runner CLI | Passed |
+| Shell/SLURM syntax | 10 scripts passed |
+| Dataset discovery | 18 `.csv` files; 1 `.csv#` lock file excluded |
+| PARAM Rudra CUDA build | Passed |
+| PARAM Rudra CUDA correctness | Passed against independent Python reference |
+| GPU smoke throughput | 67,297 flows/s at 997; 92,994 flows/s at 65536 |
+| GPU speedup | Not claimed; no matched full-dataset baseline |
+| Full-dataset benchmark | Blocked by approved storage |
+
+## Verified smoke results
+
+| Chunk size | Windows | Columns | Unique edges | Max float error | Peak tracked GPU buffer |
+|---:|---:|---:|---:|---:|---:|
+| 997 | 84 | 19 | 528 | 0 | 307,852 bytes |
+| 65536 | 84 | 19 | 528 | 0 | 8,327,180 bytes |
+
+The end-to-end smoke runtimes were 0.297190005 s and 0.215067379 s,
+respectively. CSV parsing, preprocessing, buffer setup, transfer, kernel,
+device-to-host, and finalization phases are recorded separately in the job
+output. These results establish independent-reference CUDA correctness and
+empty-input handling only. They must not be interpreted as full-dataset
+throughput, scaling, or a speedup over sequential/OpenMP/MPI implementations.
+
+## Final project status
+
+The implementation and supporting scripts are complete and the 20,000-flow
+CUDA smoke milestone passed. The remaining project milestone is obtaining
+approved full-dataset storage and then running repeated, matched full-data
+correctness and performance experiments. Do not start a full-dataset run until
+such storage is available.
 
 ## Semantics to preserve
 
@@ -81,6 +113,36 @@ elapsed time is read. The memory figure excludes CUDA context/runtime
 allocations and describes this process's tracked work buffers. Do not compare
 the smoke run's timings to full sequential or OpenMP timings.
 
+## Verified smoke phase measurements
+
+### Chunk size 997
+
+| Phase | Seconds |
+|---|---:|
+| CSV read/parse | 0.018181078 |
+| CPU preprocessing | 0.003049342 |
+| CUDA buffer setup | 0.016600715 |
+| Host-to-device | 0.0002776319999 |
+| CUDA kernel | 0.0008408640046 |
+| Device-to-host | 0.0002481919988 |
+| Graph finalization | 0.00325679 |
+| End-to-end | 0.297190005 |
+| Peak tracked GPU work buffer | 307,852 bytes |
+
+### Chunk size 65536
+
+| Phase | Seconds |
+|---|---:|
+| CSV read/parse | 0.009578933 |
+| CPU preprocessing | 0.002736949 |
+| CUDA buffer setup | 0.001325145 |
+| Host-to-device | 0.00008665599674 |
+| CUDA kernel | 0.0003167679906 |
+| Device-to-host | 0.00001603200054 |
+| Graph finalization | 0.003892249 |
+| End-to-end | 0.215067379 |
+| Peak tracked GPU work buffer | 8,327,180 bytes |
+
 ## Validation plan
 
 `tests/test_gpu_correctness.py` runs the 20,000-flow fixture with both a
@@ -90,9 +152,8 @@ produce a header-only 19-column output. The dataset itself contains duplicate
 directed edges across files; the small chunk run exercises merging repeated
 edges across chunks as well.
 
-The user reports the CUDA source compiles on PARAM Rudra. The implementation
-is not considered correct until these tests pass there. No cluster connection
-or job submission is performed by the local assistant.
+Job 191563 verified this validation plan on PARAM Rudra: both 20,000-flow
+outputs matched the independent reference, and the empty-input output passed.
 
 ## Manual PARAM Rudra commands
 
@@ -141,7 +202,7 @@ cd "$HOME/hpc_cluster"
 module load compiler/gcc/12.3 cuda/12.3
 python3 --version
 python3 -m py_compile src/graph_reference_validation.py tests/test_gpu_correctness.py tests/prepare_smoke_fixture.py
-python3 -m unittest discover -s tests -p 'test_graph_reference_validation.py'
+python3 -m unittest discover -s tests -t . -p 'test_graph_reference_validation.py' -v
 ```
 
 Only Python and the batch script changed after the reported successful CUDA

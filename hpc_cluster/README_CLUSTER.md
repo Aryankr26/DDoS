@@ -12,7 +12,7 @@ This directory is the cluster-preparation area for the research project. It keep
 - Scheduler dry-runs passed for CPU, MPI, and hybrid shapes of 8 processors on one `standard` node. No meaningful performance benchmark has run on the cluster.
 - Synthetic smoke jobs 191389 (8-rank MPI) and 191390 (4 ranks × 2 threads) completed with exit code 0.
 - Independent-reference jobs 191404 (8-rank MPI) and 191405 (4 ranks × 2 threads) completed with exit code 0; both matched the Python reference with zero float error. Their tiny timings are not performance evidence.
-- CUDA graph-processing source, compile/run scripts, and correctness runner are prepared. The user reports cluster compilation and SLURM resource allocation passed. Smoke jobs 191409 and 191412 failed in the Python runner (`python` unavailable, then a Python 3.6.8 incompatibility); the runner and batch interpreter selection are now Python 3.6-compatible. CUDA correctness is still pending.
+- CUDA graph-processing source, compile/run scripts, and correctness runner are complete. The corrected 20,000-flow smoke passed on PARAM Rudra with job 191563 on `rdgpu01`/NVIDIA A100 80GB PCIe. Both chunk sizes produced 84 windows, 19 columns, 528 edges, and zero maximum float error; the independent Python reference passed for both, and empty input passed. This is a correctness milestone, not a full-dataset benchmark or GPU scaling result.
 - Dataset storage: raw captures remain on the user's Windows machine. `/home/amitkumar/hpc_cluster/results` is writable for small smoke-test outputs; no approved full-data scratch location has been identified.
 
 ## Architecture
@@ -21,7 +21,7 @@ The MPI program assigns CSV files to ranks using file-size-balanced distribution
 
 The hybrid program uses the same rank-level file distribution and reduction. Within each rank, OpenMP parses chunks and aggregates into thread-private maps, which are merged into that rank's local summary before MPI communication.
 
-The first CPU jobs are deliberately single-node and capped at 8 CPU tasks, a shape that passed the supplied `sbatch --test-only` check. The reported QOS ceiling is 10 CPUs/job; no multi-node performance is claimed. The CUDA graph implementation uses bounded sparse per-chunk aggregation; cluster compilation and resource allocation passed according to the user, while correctness is pending after Python 3.6 runner fixes. GPU ML is deferred until the graph path is validated and the PyTorch environment is checked.
+The first CPU jobs are deliberately single-node and capped at 8 CPU tasks, a shape that passed the supplied `sbatch --test-only` check. The reported QOS ceiling is 10 CPUs/job; no multi-node performance is claimed. The CUDA graph implementation uses bounded sparse per-chunk aggregation and passed its independent 20,000-flow smoke. GPU ML remains deferred until the next approved milestone.
 
 ## Inputs and result paths
 
@@ -57,14 +57,15 @@ export RESULTS_DIR="$HOME/hpc_cluster/results/gpu_smoke"
 mkdir -p "$RESULTS_DIR"
 python3 --version
 python3 -m py_compile src/graph_reference_validation.py tests/test_gpu_correctness.py tests/prepare_smoke_fixture.py
-python3 -m unittest discover -s tests -p 'test_graph_reference_validation.py'
+python3 -m unittest discover -s tests -t . -p 'test_graph_reference_validation.py' -v
 sbatch --test-only scripts/run_gpu.slurm
 ```
 
 Submit `scripts/run_gpu.slurm` only after reviewing a successful dry-run.
 It validates chunk sizes 997 and 65536 against the independent reference, checks
-empty input, and records timing and tracked GPU work-buffer memory. GPU
-correctness and performance remain unverified until the cluster job completes.
+empty input, and records timing and tracked GPU work-buffer memory. Verified
+smoke job 191563 passed both chunks and empty input. Its timings and memory
+usage are smoke-test measurements, not full-dataset throughput or speedup evidence.
 
 The shared non-MPI graph logic has a local smoke harness under `tests/`. Both synthetic parity and independent Python-reference MPI/hybrid smoke tests have passed. Before full-data transfer or benchmark submission:
 
