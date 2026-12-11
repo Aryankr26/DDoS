@@ -12,7 +12,7 @@
 set -euo pipefail
 
 project_root="${SLURM_SUBMIT_DIR:?Submit from the hpc_cluster directory}"
-module load compiler/gcc/12.3
+module load compiler/gcc/12.3 compiler/openmpi/4.1.5
 
 : "${DATA_DIR:?Set DATA_DIR to the verified CIC-DDoS2019 root}"
 : "${RESULTS_DIR:?Set RESULTS_DIR to a verified writable results directory}"

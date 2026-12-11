@@ -1,0 +1,2 @@
+mode,mpi_ranks,omp_threads_per_rank,flows,windows,unique_edges,wall_seconds,flows_per_second
+mpi,8,1,36062303,5530,29171,7.832867236,4603972.2

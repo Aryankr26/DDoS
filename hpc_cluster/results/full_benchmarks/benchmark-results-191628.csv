@@ -1,0 +1,2 @@
+mode,mpi_ranks,omp_threads_per_rank,flows,windows,unique_edges,wall_seconds,flows_per_second
+hybrid,4,2,36062303,5530,29171,9.963023575,3619614.34

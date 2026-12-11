@@ -32,6 +32,32 @@ library APIs; the smoke-fixture helper now invokes its reference builder with
 | GPU speedup | Not claimed; no matched full-dataset baseline |
 | Full-dataset benchmark | Blocked by approved storage |
 
+## Verified representative-subset benchmarks
+
+The `/home/amitkumar` filesystem could hold 9 of 18 CSV files safely within
+the available quota: 36,062,303 flows, 5,530 capture-scoped windows, and
+29,171 unique directed edges.
+
+| Implementation | Allocated shape | End-to-end seconds | Flows/s | Speedup vs sequential |
+|---|---:|---:|---:|---:|
+| Sequential | 1 thread | 32.08778762 | 1,123,863.802 | 1.000x |
+| OpenMP | 8 threads | 19.03731105 | 1,894,296.044 | 1.686x |
+| MPI | 8 ranks | 7.832867236 | 4,603,972.200 | 4.097x |
+| Hybrid | 4 ranks x 2 threads | 9.963023575 | 3,619,614.340 | 3.221x |
+| CUDA A100 | 1 GPU, 65,536 chunk | 30.176437077 | 1,195,048.405 | 1.063x |
+
+The CUDA phase times were: CSV parsing 20.4171871888 s, CPU preprocessing
+4.3502045882 s, buffer setup 1.962030966 s, host-to-device 0.123450016014 s,
+kernel 0.319588959754 s, device-to-host 0.00712409599731 s, and graph
+finalization 0.084641156 s. Peak tracked GPU work-buffer memory was
+19,922,956 bytes.
+
+OpenMP, MPI, Hybrid, and CUDA outputs matched the sequential output across
+5,530 windows and 19 columns with maximum absolute float error 0. The GPU
+speedup is computed against the matched sequential end-to-end run, not against
+its 0.3196 s kernel-only interval. These are representative-subset cluster
+results, not 70,427,637-flow full-dataset results.
+
 ## Verified smoke results
 
 | Chunk size | Windows | Columns | Unique edges | Max float error | Peak tracked GPU buffer |

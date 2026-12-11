@@ -13,6 +13,7 @@ This directory is the cluster-preparation area for the research project. It keep
 - Synthetic smoke jobs 191389 (8-rank MPI) and 191390 (4 ranks × 2 threads) completed with exit code 0.
 - Independent-reference jobs 191404 (8-rank MPI) and 191405 (4 ranks × 2 threads) completed with exit code 0; both matched the Python reference with zero float error. Their tiny timings are not performance evidence.
 - CUDA graph-processing source, compile/run scripts, and correctness runner are complete. The corrected 20,000-flow smoke passed on PARAM Rudra with job 191563 on `rdgpu01`/NVIDIA A100 80GB PCIe. Both chunk sizes produced 84 windows, 19 columns, 528 edges, and zero maximum float error; the independent Python reference passed for both, and empty input passed. This is a correctness milestone, not a full-dataset benchmark or GPU scaling result.
+- Representative-subset full benchmark jobs 191626-191629 completed on PARAM Rudra. The staged subset contains 9 CSV files and 36,062,303 flows, selected because the home filesystem could not hold all 18 files. Sequential, OpenMP-8, MPI-8, Hybrid-4x2, and A100 GPU outputs all contain 5,530 windows and 19 columns and matched the sequential output with maximum float error 0.
 - Dataset storage: raw captures remain on the user's Windows machine. `/home/amitkumar/hpc_cluster/results` is writable for small smoke-test outputs; no approved full-data scratch location has been identified.
 
 ## Architecture
@@ -95,6 +96,7 @@ sbatch --test-only scripts/run_mpi.slurm
 sbatch --test-only scripts/run_hybrid.slurm
 sbatch --test-only scripts/verify_gpu_environment.slurm
 sbatch --test-only scripts/run_gpu.slurm
+sbatch --test-only scripts/run_gpu_full.slurm
 ```
 
 Only scheduler-test a workload; submit it after its inputs, output path, and validation plan are confirmed. The current scripts request one node and no more than 8 CPU tasks. CPU/MPI/hybrid scheduler dry-runs passed (jobs 191372–191374); MPI/hybrid correctness smoke jobs passed (191389–191390 and 191404–191405). No meaningful performance result has been established. The hybrid shape is 4 ranks × 2 threads. The GPU probe used one GPU for five minutes and passed as job 191383. Production wall time must remain at or below 12 hours and resource requests must be based on verified site limits.
