@@ -1,0 +1,42 @@
+==========================================
+SLURM_CLUSTER_NAME = paramrudra
+SLURM_ARRAY_JOB_ID = 
+SLURM_ARRAY_TASK_ID = 
+SLURM_ARRAY_TASK_COUNT = 
+SLURM_ARRAY_TASK_MAX = 
+SLURM_ARRAY_TASK_MIN = 
+SLURM_JOB_ACCOUNT = cdacd
+SLURM_JOB_ID = 191626
+SLURM_JOB_NAME = graph-cpu-baseline
+SLURM_JOB_NODELIST = rdcn20
+SLURM_JOB_USER = amitkumar
+SLURM_JOB_UID = 56311
+SLURM_JOB_PARTITION = standard
+SLURM_TASK_PID = 1004638
+SLURM_SUBMIT_DIR = /home/amitkumar/hpc_cluster
+SLURM_CPUS_ON_NODE = 8
+SLURM_NTASKS = 1
+SLURM_TASK_PID = 1004638
+==========================================
+/home/amitkumar/hpc_cluster/data/full_dataset/01-12/DrDoS_DNS.csv rows=5074413
+/home/amitkumar/hpc_cluster/data/full_dataset/01-12/DrDoS_MSSQL.csv rows=4524498
+/home/amitkumar/hpc_cluster/data/full_dataset/01-12/DrDoS_NetBIOS.csv rows=4094986
+/home/amitkumar/hpc_cluster/data/full_dataset/01-12/DrDoS_SNMP.csv rows=5161377
+/home/amitkumar/hpc_cluster/data/full_dataset/01-12/DrDoS_UDP.csv rows=3136802
+/home/amitkumar/hpc_cluster/data/full_dataset/03-11/MSSQL.csv rows=5775786
+/home/amitkumar/hpc_cluster/data/full_dataset/03-11/Portmap.csv rows=191694
+/home/amitkumar/hpc_cluster/data/full_dataset/03-11/Syn.csv rows=4320541
+/home/amitkumar/hpc_cluster/data/full_dataset/03-11/UDP.csv rows=3782206
+mode=sequential threads=1 flows=36062303 windows=5530 unique_edges=29171 total_seconds=32.0878 flows_per_second=1.12386e+06
+output=/home/amitkumar/hpc_cluster/results/full_benchmarks/cpu-sequential-191626.csv
+/home/amitkumar/hpc_cluster/data/full_dataset/01-12/DrDoS_DNS.csv rows=5074413
+/home/amitkumar/hpc_cluster/data/full_dataset/01-12/DrDoS_MSSQL.csv rows=4524498
+/home/amitkumar/hpc_cluster/data/full_dataset/01-12/DrDoS_NetBIOS.csv rows=4094986
+/home/amitkumar/hpc_cluster/data/full_dataset/01-12/DrDoS_SNMP.csv rows=5161377
+/home/amitkumar/hpc_cluster/data/full_dataset/01-12/DrDoS_UDP.csv rows=3136802
+/home/amitkumar/hpc_cluster/data/full_dataset/03-11/MSSQL.csv rows=5775786
+/home/amitkumar/hpc_cluster/data/full_dataset/03-11/Portmap.csv rows=191694
+/home/amitkumar/hpc_cluster/data/full_dataset/03-11/Syn.csv rows=4320541
+/home/amitkumar/hpc_cluster/data/full_dataset/03-11/UDP.csv rows=3782206
+mode=openmp threads=8 flows=36062303 windows=5530 unique_edges=29171 total_seconds=19.0373 flows_per_second=1.8943e+06
+output=/home/amitkumar/hpc_cluster/results/full_benchmarks/cpu-openmp-191626.csv

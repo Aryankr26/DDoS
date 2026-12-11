@@ -1,0 +1,39 @@
+==========================================
+SLURM_CLUSTER_NAME = paramrudra
+SLURM_ARRAY_JOB_ID = 
+SLURM_ARRAY_TASK_ID = 
+SLURM_ARRAY_TASK_COUNT = 
+SLURM_ARRAY_TASK_MAX = 
+SLURM_ARRAY_TASK_MIN = 
+SLURM_JOB_ACCOUNT = cdacd
+SLURM_JOB_ID = 191628
+SLURM_JOB_NAME = graph-hybrid
+SLURM_JOB_NODELIST = rdcn20
+SLURM_JOB_USER = amitkumar
+SLURM_JOB_UID = 56311
+SLURM_JOB_PARTITION = standard
+SLURM_TASK_PID = 1004642
+SLURM_SUBMIT_DIR = /home/amitkumar/hpc_cluster
+SLURM_CPUS_ON_NODE = 8
+SLURM_NTASKS = 4
+SLURM_TASK_PID = 1004642
+==========================================
+--------------------------------------------------------------------------
+WARNING: There was an error initializing an OpenFabrics device.
+
+  Local host:   rdcn20
+  Local device: mlx5_0
+--------------------------------------------------------------------------
+[rdcn20:1004661] 3 more processes have sent help message help-mpi-btl-openib.txt / error in device init
+[rdcn20:1004661] Set MCA parameter "orte_base_help_aggregate" to 0 to see all help / error messages
+rank=3 /home/amitkumar/hpc_cluster/data/full_dataset/01-12/DrDoS_MSSQL.csv rows=4524498
+rank=2 /home/amitkumar/hpc_cluster/data/full_dataset/01-12/DrDoS_DNS.csv rows=5074413
+rank=1 /home/amitkumar/hpc_cluster/data/full_dataset/01-12/DrDoS_SNMP.csv rows=5161377
+rank=0 /home/amitkumar/hpc_cluster/data/full_dataset/03-11/MSSQL.csv rows=5775786
+rank=2 /home/amitkumar/hpc_cluster/data/full_dataset/03-11/UDP.csv rows=3782206
+rank=3 /home/amitkumar/hpc_cluster/data/full_dataset/03-11/Syn.csv rows=4320541
+rank=3 /home/amitkumar/hpc_cluster/data/full_dataset/03-11/Portmap.csv rows=191694
+rank=0 /home/amitkumar/hpc_cluster/data/full_dataset/01-12/DrDoS_UDP.csv rows=3136802
+rank=1 /home/amitkumar/hpc_cluster/data/full_dataset/01-12/DrDoS_NetBIOS.csv rows=4094986
+mode=hybrid ranks=4 threads_per_rank=2 flows=36062303 windows=5530 unique_edges=29171 wall_seconds=9.96302 flows_per_second=3.61961e+06
+output=/home/amitkumar/hpc_cluster/results/full_benchmarks/hybrid-graph-191628.csv

@@ -1,0 +1,2 @@
+mode,chunk_size,flows,windows,unique_edges,csv_read_parse_seconds,cpu_preprocessing_seconds,cuda_buffer_setup_seconds,host_to_device_seconds,cuda_kernel_seconds,device_to_host_seconds,graph_finalization_seconds,total_seconds,flows_per_second,peak_gpu_memory_bytes
+gpu,65536,36062303,5530,29171,20.4171871888,4.3502045882,1.962030966,0.123450016014,0.319588959754,0.00712409599731,0.084641156,30.176437077,1195048.40508,19922956
