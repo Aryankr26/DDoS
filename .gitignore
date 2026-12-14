@@ -1,8 +1,12 @@
 ﻿# Raw datasets (large)
 01-12/
 03-11/
+DDoS Dataset/
 *.zip
 *.tar.gz
+
+# Project bundles / large generated handover data
+final_Project/
 
 # Smoke/test fixtures (generated)
 cluster-smoke/
@@ -25,7 +29,6 @@ venv/
 
 # Generated large/noisy outputs (keep key summaries)
 derived/*_predictions.csv
-derived/run_*/
 derived/cpp_openmp_6.csv
 derived/cpp_sequential.csv
 derived/cpp_*_v*.csv
