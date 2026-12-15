@@ -1,0 +1,22 @@
+==========================================
+SLURM_CLUSTER_NAME = paramrudra
+SLURM_ARRAY_JOB_ID = 
+SLURM_ARRAY_TASK_ID = 
+SLURM_ARRAY_TASK_COUNT = 
+SLURM_ARRAY_TASK_MAX = 
+SLURM_ARRAY_TASK_MIN = 
+SLURM_JOB_ACCOUNT = cdacd
+SLURM_JOB_ID = 192921
+SLURM_JOB_NAME = c30r-synthetic-openmp
+SLURM_JOB_NODELIST = rdcn20
+SLURM_JOB_USER = amitkumar
+SLURM_JOB_UID = 56311
+SLURM_JOB_PARTITION = cpu
+SLURM_TASK_PID = 1099960
+SLURM_SUBMIT_DIR = /home/amitkumar/hpc_cluster/current_30_feature_smoke
+SLURM_CPUS_ON_NODE = 2
+SLURM_NTASKS = 1
+SLURM_TASK_PID = 1099960
+==========================================
+RUN_RESULT mode=openmp threads=2 schedule=static all_windows=5 valid_windows=4 invalid_windows=1 eligible_flows=14 all_input_flows=14 manifest_seconds=9.0824e-05 input_read_worker_seconds=6.355e-06 graph_build_worker_seconds=1.1316e-05 feature_extraction_worker_seconds=8.763e-06 processing_wall_seconds=0.000969618 output_write_seconds=0.00194385 edge_export_seconds=2.8e-08 total_wall_seconds=0.00302435 flows_per_second=4629.1 windows_per_second=1322.6 skipped_invalid_flows=0 peak_rss_bytes=2297856 output=/home/amitkumar/hpc_cluster/current_30_feature_smoke/results_cluster/synthetic/train/openmp/cores_2/job_192921/repetition_1.features.csv
+BENCH_RUN job_id=192921 dataset_tag=synthetic split=train mode=openmp cores=2 ranks=1 threads_per_rank=2 repetition=1 wrapper_wall_seconds=0.079941 exit_code=0 output=/home/amitkumar/hpc_cluster/current_30_feature_smoke/results_cluster/synthetic/train/openmp/cores_2/job_192921/repetition_1.features.csv metrics=/home/amitkumar/hpc_cluster/current_30_feature_smoke/results_cluster/synthetic/train/openmp/cores_2/job_192921/repetition_1.metrics.csv

@@ -1,0 +1,10 @@
+{
+  "expected": "results_cluster/synthetic/train/sequential/cores_1/job_192920/repetition_1.features.csv",
+  "actual": "results_cluster/synthetic/train/hybrid/cores_4/job_192923/repetition_1.features.csv",
+  "rows": 4,
+  "features_compared_per_row": 120,
+  "max_abs_float_error": 0.0,
+  "relative_tolerance": 1e-12,
+  "absolute_tolerance": 1e-12,
+  "status": "PASS"
+}

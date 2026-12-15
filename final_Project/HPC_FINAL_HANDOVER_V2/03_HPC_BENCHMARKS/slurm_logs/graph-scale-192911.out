@@ -1,0 +1,21 @@
+==========================================
+SLURM_CLUSTER_NAME = paramrudra
+SLURM_ARRAY_JOB_ID = 
+SLURM_ARRAY_TASK_ID = 
+SLURM_ARRAY_TASK_COUNT = 
+SLURM_ARRAY_TASK_MAX = 
+SLURM_ARRAY_TASK_MIN = 
+SLURM_JOB_ACCOUNT = cdacd
+SLURM_JOB_ID = 192911
+SLURM_JOB_NAME = c30-real_smoke-mpi
+SLURM_JOB_NODELIST = rdcn20
+SLURM_JOB_USER = amitkumar
+SLURM_JOB_UID = 56311
+SLURM_JOB_PARTITION = cpu
+SLURM_TASK_PID = 1098747
+SLURM_SUBMIT_DIR = /home/amitkumar/hpc_cluster/current_30_feature_smoke
+SLURM_CPUS_ON_NODE = 2
+SLURM_NTASKS = 2
+SLURM_TASK_PID = 1098747
+==========================================
+BENCH_RUN job_id=192911 dataset_tag=real_smoke split=train mode=mpi cores=2 ranks=2 threads_per_rank=1 repetition=1 wrapper_wall_seconds=0.197855 exit_code=1 output=/home/amitkumar/hpc_cluster/current_30_feature_smoke/results_cluster/real_smoke/train/mpi/cores_2/job_192911/repetition_1.features.csv metrics=/home/amitkumar/hpc_cluster/current_30_feature_smoke/results_cluster/real_smoke/train/mpi/cores_2/job_192911/repetition_1.metrics.csv

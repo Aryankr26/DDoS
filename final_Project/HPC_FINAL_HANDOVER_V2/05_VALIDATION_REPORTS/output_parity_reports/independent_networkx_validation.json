@@ -1,0 +1,38 @@
+[
+  {
+    "input": "D:\\HPC\\final_Project\\HPC_MPI_OpenMP\\data_prepared\\train.flows.bin",
+    "manifest": "D:\\HPC\\final_Project\\HPC_MPI_OpenMP\\data_prepared\\train.windows.csv",
+    "features": "D:\\HPC\\final_Project\\HPC_MPI_OpenMP\\results_full\\train.features.csv",
+    "all_windows": 5482,
+    "valid_windows": 3176,
+    "reference_windows_checked": 20,
+    "invalid_windows": 2306,
+    "features_checked": 600,
+    "max_abs_float_error": 7.275957614183426e-12,
+    "status": "PASS"
+  },
+  {
+    "input": "D:\\HPC\\final_Project\\HPC_MPI_OpenMP\\data_prepared\\test.flows.bin",
+    "manifest": "D:\\HPC\\final_Project\\HPC_MPI_OpenMP\\data_prepared\\test.windows.csv",
+    "features": "D:\\HPC\\final_Project\\HPC_MPI_OpenMP\\results_full\\test.features.csv",
+    "all_windows": 4873,
+    "valid_windows": 1780,
+    "reference_windows_checked": 20,
+    "invalid_windows": 3093,
+    "features_checked": 600,
+    "max_abs_float_error": 5.684341886080802e-14,
+    "status": "PASS"
+  },
+  {
+    "input": "D:\\HPC\\final_Project\\HPC_MPI_OpenMP\\data_prepared\\external_validation.flows.bin",
+    "manifest": "D:\\HPC\\final_Project\\HPC_MPI_OpenMP\\data_prepared\\external_validation.windows.csv",
+    "features": "D:\\HPC\\final_Project\\HPC_MPI_OpenMP\\results_full\\external_validation.features.csv",
+    "all_windows": 72170,
+    "valid_windows": 57344,
+    "reference_windows_checked": 20,
+    "invalid_windows": 14826,
+    "features_checked": 600,
+    "max_abs_float_error": 5.820766091346741e-11,
+    "status": "PASS"
+  }
+]

@@ -1,0 +1,48 @@
+{
+  "local_openmp_scaling": {
+    "status": "COMPLETED_AND_VERIFIED",
+    "hardware": "11th Gen Intel(R) Core(TM) i5-11400 @ 2.60GHz (6 physical cores, 12 logical processors, Windows)",
+    "compiler": "MinGW/MSYS2 g++ -std=c++17 -O2 -fopenmp",
+    "splits": ["train", "test", "external_validation"],
+    "repetitions_per_config": 3,
+    "configurations": [
+      {"mode": "sequential", "ranks": 1, "threads": 1, "total_cpus": 1, "schedule": "static"},
+      {"mode": "openmp", "ranks": 1, "threads": 2, "total_cpus": 2, "schedule": "static"},
+      {"mode": "openmp", "ranks": 1, "threads": 4, "total_cpus": 4, "schedule": "static"},
+      {"mode": "openmp", "ranks": 1, "threads": 6, "total_cpus": 6, "schedule": "static"},
+      {"mode": "openmp", "ranks": 1, "threads": 8, "total_cpus": 8, "schedule": "static"}
+    ]
+  },
+  "param_rudra_smoke_validation": {
+    "status": "COMPLETED_AND_VERIFIED",
+    "cluster": "PARAM Rudra (paramrudra.cdacdelhi.in)",
+    "node": "rdcn20 (2x Intel Xeon Gold 6240R @ 2.40GHz, 48 cores/node, 192,032 MB RAM)",
+    "account": "cdacd",
+    "qos": "chuk_delhi",
+    "partition": "cpu",
+    "compiler": "gcc 12.3.0 / Open MPI 4.1.5 (-O3 -std=c++17 -fopenmp)",
+    "mpi_launcher": "srun --mpi=pmix_v4",
+    "verified_jobs": [
+      {"job_id": "192909", "fixture": "real_smoke", "mode": "sequential", "ranks": 1, "threads": 1, "cpus": 1, "state": "COMPLETED", "exit": "0:0"},
+      {"job_id": "192910", "fixture": "real_smoke", "mode": "openmp", "ranks": 1, "threads": 2, "cpus": 2, "state": "COMPLETED", "exit": "0:0"},
+      {"job_id": "192920", "fixture": "synthetic", "mode": "sequential", "ranks": 1, "threads": 1, "cpus": 1, "state": "COMPLETED", "exit": "0:0"},
+      {"job_id": "192921", "fixture": "synthetic", "mode": "openmp", "ranks": 1, "threads": 2, "cpus": 2, "state": "COMPLETED", "exit": "0:0"},
+      {"job_id": "192922", "fixture": "synthetic", "mode": "mpi", "ranks": 2, "threads": 1, "cpus": 2, "state": "COMPLETED", "exit": "0:0"},
+      {"job_id": "192923", "fixture": "synthetic", "mode": "hybrid", "ranks": 2, "threads": 2, "cpus": 4, "state": "COMPLETED", "exit": "0:0"},
+      {"job_id": "192924", "fixture": "real_smoke", "mode": "mpi", "ranks": 2, "threads": 1, "cpus": 2, "state": "COMPLETED", "exit": "0:0"},
+      {"job_id": "192925", "fixture": "real_smoke", "mode": "hybrid", "ranks": 2, "threads": 2, "cpus": 4, "state": "COMPLETED", "exit": "0:0"}
+    ]
+  },
+  "param_rudra_cluster_scaling": {
+    "status": "BLOCKED",
+    "blocker": "Shared /home filesystem at 100% capacity (1-5 MiB free); /scratch not user-writable; existing 15 GiB legacy data preserved per user directive.",
+    "max_cpus_per_job_limit": 10,
+    "planned_configurations_blocked": {
+      "sequential": ["1x1"],
+      "openmp": ["1x2", "1x4", "1x6", "1x8", "1x10"],
+      "mpi_single_node": ["2x1", "4x1", "6x1", "8x1", "10x1"],
+      "hybrid_single_node": ["2x2", "2x3", "2x4", "2x5"],
+      "multi_node_10cpu": ["mpi_2nodes_5ranks_per_node", "hybrid_2nodes_1rank_per_node_5threads"]
+    }
+  }
+}

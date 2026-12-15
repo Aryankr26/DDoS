@@ -1,0 +1,85 @@
+{
+  "status": "PASS",
+  "expected_predictor_count": 30,
+  "flow_features": [
+    "flow_count",
+    "total_packets",
+    "total_bytes",
+    "mean_packets",
+    "std_packets",
+    "max_packets",
+    "mean_bytes",
+    "std_bytes",
+    "max_bytes",
+    "mean_duration",
+    "std_duration",
+    "max_duration"
+  ],
+  "graph_features": [
+    "num_nodes",
+    "num_edges",
+    "unique_src",
+    "unique_dst",
+    "avg_in_degree",
+    "max_in_degree",
+    "std_in_degree",
+    "avg_out_degree",
+    "max_out_degree",
+    "std_out_degree",
+    "graph_density",
+    "source_entropy",
+    "destination_entropy",
+    "source_concentration",
+    "destination_concentration",
+    "max_weighted_in_degree",
+    "max_weighted_out_degree",
+    "src_dst_ratio"
+  ],
+  "metadata_columns": [
+    "window_uid",
+    "dataset",
+    "capture_id",
+    "split",
+    "window_start_utc",
+    "window_end_utc",
+    "valid",
+    "label"
+  ],
+  "target_column": "label",
+  "leakage_check": "PASS (zero attack_ratio/n_ddos/n_other/raw_ip/window_id/file_id columns in ML datasets)",
+  "splits": {
+    "train": {
+      "predictor_count": 30,
+      "flow_feature_count": 12,
+      "graph_feature_count": 18,
+      "feature_order_matches_schema": true,
+      "null_count": 0,
+      "nan_count": 0,
+      "inf_count": 0,
+      "leakage_columns_present": [],
+      "status": "PASS"
+    },
+    "test": {
+      "predictor_count": 30,
+      "flow_feature_count": 12,
+      "graph_feature_count": 18,
+      "feature_order_matches_schema": true,
+      "null_count": 0,
+      "nan_count": 0,
+      "inf_count": 0,
+      "leakage_columns_present": [],
+      "status": "PASS"
+    },
+    "external_validation": {
+      "predictor_count": 30,
+      "flow_feature_count": 12,
+      "graph_feature_count": 18,
+      "feature_order_matches_schema": true,
+      "null_count": 0,
+      "nan_count": 0,
+      "inf_count": 0,
+      "leakage_columns_present": [],
+      "status": "PASS"
+    }
+  }
+}

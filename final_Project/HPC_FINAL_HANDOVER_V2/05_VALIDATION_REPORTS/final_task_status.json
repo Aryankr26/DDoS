@@ -1,0 +1,50 @@
+{
+  "audit_date": "2026-12-15",
+  "project_title": "Design and Performance Evaluation of a Hybrid MPI-OpenMP-GPU Framework for Graph-Based DDoS Detection and Network Traffic Analysis",
+  "overall_stage_status": {
+    "preprocessing_and_windowing": "COMPLETED_AND_VERIFIED",
+    "hpcflow1_binary_preparation": "COMPLETED_AND_VERIFIED",
+    "full_data_sequential_execution": "COMPLETED_AND_VERIFIED",
+    "full_data_openmp_execution": "COMPLETED_AND_VERIFIED",
+    "local_repeated_openmp_scaling": "COMPLETED_AND_VERIFIED",
+    "independent_networkx_validation": "COMPLETED_AND_VERIFIED",
+    "param_rudra_smoke_mpi_hybrid": "COMPLETED_AND_VERIFIED",
+    "param_rudra_full_data_mpi_hybrid": "BLOCKED",
+    "param_rudra_representative_scaling": "BLOCKED",
+    "ml_ready_dataset_handover_v2": "COMPLETED_AND_VERIFIED",
+    "ml_dl_model_training": "NOT_REQUIRED_FOR_CURRENT_SCOPE"
+  },
+  "verified_dataset_counts": {
+    "cic_ddos2019_original_flows": 70427637,
+    "cic_ddos2019_cleaned_flows": 69944838,
+    "cic_ddos2019_duplicates_removed": 482799,
+    "cic_ddos2019_ddos_flows": 69835414,
+    "cic_ddos2019_benign_flows": 109424,
+    "nf_cicids2018_v3_original_flows": 20115529,
+    "nf_cicids2018_v3_cleaned_flows": 19486767,
+    "nf_cicids2018_v3_duplicates_removed": 628762,
+    "total_cleaned_flows": 89431605,
+    "valid_windows": {
+      "train": {"total": 3176, "benign": 896, "ddos": 2280, "eligible_flows": 50053230},
+      "test": {"total": 1780, "benign": 904, "ddos": 876, "eligible_flows": 19871248},
+      "external_validation": {"total": 57344, "benign_or_non_ddos": 56070, "ddos": 1274, "eligible_flows": 16688023},
+      "combined_total": 62300
+    }
+  },
+  "verified_cluster_smoke_jobs": {
+    "cluster": "paramrudra.cdacdelhi.in",
+    "node": "rdcn20",
+    "completed_jobs": ["192909", "192910", "192920", "192921", "192922", "192923", "192924", "192925"],
+    "initial_failed_jobs_retained": ["192905", "192906", "192907", "192908", "192911", "192912"],
+    "legacy_19col_jobs_excluded": ["191389", "191390", "191404", "191405", "191626", "191627", "191628", "191629", "191670", "191672", "191673", "191674"]
+  },
+  "storage_blocker": {
+    "home_filesystem": "172.11.0.2:/home (25 TiB)",
+    "home_free_observed_2026_12_15": "1-40 MiB (100% capacity)",
+    "scratch_filesystem": "/scratch (120 TiB free, drwx--x--x root:root, not user-writable)",
+    "legacy_remote_usage": "15 GiB in /home/amitkumar/hpc_cluster/data/representative_subset (preserved untouched per user approval)",
+    "required_for_full_transfer_gb": 4.35,
+    "required_for_representative_transfer_mb": 18.87
+  },
+  "ml_handover_ready": true
+}

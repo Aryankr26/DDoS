@@ -1,0 +1,10 @@
+{
+  "expected": "data_prepared_smoke/train.features.csv",
+  "actual": "results_cluster/real_smoke/train/mpi/cores_2/job_192924/repetition_1.features.csv",
+  "rows": 14,
+  "features_compared_per_row": 420,
+  "max_abs_float_error": 0.0,
+  "relative_tolerance": 1e-12,
+  "absolute_tolerance": 1e-12,
+  "status": "PASS"
+}

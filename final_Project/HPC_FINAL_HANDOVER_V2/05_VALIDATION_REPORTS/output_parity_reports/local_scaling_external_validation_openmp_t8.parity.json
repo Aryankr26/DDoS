@@ -1,0 +1,10 @@
+{
+  "expected": "D:\\HPC\\final_Project\\HPC_MPI_OpenMP\\results_full\\external_validation.features.csv",
+  "actual": "D:\\HPC\\final_Project\\HPC_MPI_OpenMP\\results_local_scaling\\external_validation_openmp_t8_r1.features.csv",
+  "rows": 57344,
+  "features_compared_per_row": 1720320,
+  "max_abs_float_error": 0.0,
+  "relative_tolerance": 1e-12,
+  "absolute_tolerance": 1e-12,
+  "status": "PASS"
+}

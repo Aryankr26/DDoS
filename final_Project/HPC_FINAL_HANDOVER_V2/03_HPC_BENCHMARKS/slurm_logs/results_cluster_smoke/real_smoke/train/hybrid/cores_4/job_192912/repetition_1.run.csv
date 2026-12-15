@@ -1,0 +1,2 @@
+job_id,dataset_tag,split,mode,physical_core_binding_confirmed,allocated_nodes,allocated_cores,ranks,cpus_per_rank,threads_per_rank,repetition,wrapper_wall_seconds,exit_code,output,metrics
+192912,real_smoke,train,hybrid,NO,1,4,2,2,2,1,0.255181,1,/home/amitkumar/hpc_cluster/current_30_feature_smoke/results_cluster/real_smoke/train/hybrid/cores_4/job_192912/repetition_1.features.csv,/home/amitkumar/hpc_cluster/current_30_feature_smoke/results_cluster/real_smoke/train/hybrid/cores_4/job_192912/repetition_1.metrics.csv

@@ -1,0 +1,22 @@
+==========================================
+SLURM_CLUSTER_NAME = paramrudra
+SLURM_ARRAY_JOB_ID = 
+SLURM_ARRAY_TASK_ID = 
+SLURM_ARRAY_TASK_COUNT = 
+SLURM_ARRAY_TASK_MAX = 
+SLURM_ARRAY_TASK_MIN = 
+SLURM_JOB_ACCOUNT = cdacd
+SLURM_JOB_ID = 192925
+SLURM_JOB_NAME = c30r-real-hybrid
+SLURM_JOB_NODELIST = rdcn20
+SLURM_JOB_USER = amitkumar
+SLURM_JOB_UID = 56311
+SLURM_JOB_PARTITION = cpu
+SLURM_TASK_PID = 1099873
+SLURM_SUBMIT_DIR = /home/amitkumar/hpc_cluster/current_30_feature_smoke
+SLURM_CPUS_ON_NODE = 4
+SLURM_NTASKS = 2
+SLURM_TASK_PID = 1099873
+==========================================
+MPI_RESULT mode=hybrid ranks=2 threads=2 windows=14 flows=605 max_rank_wall_seconds=0.00133838 output=/home/amitkumar/hpc_cluster/current_30_feature_smoke/results_cluster/real_smoke/train/hybrid/cores_4/job_192925/repetition_1.features.csv
+BENCH_RUN job_id=192925 dataset_tag=real_smoke split=train mode=hybrid cores=4 ranks=2 threads_per_rank=2 repetition=1 wrapper_wall_seconds=0.539403 exit_code=0 output=/home/amitkumar/hpc_cluster/current_30_feature_smoke/results_cluster/real_smoke/train/hybrid/cores_4/job_192925/repetition_1.features.csv metrics=/home/amitkumar/hpc_cluster/current_30_feature_smoke/results_cluster/real_smoke/train/hybrid/cores_4/job_192925/repetition_1.metrics.csv

@@ -1,0 +1,8 @@
+node_id,in_degree,out_degree,weighted_in_bytes,weighted_out_bytes,in_packets,out_packets
+n001,1,1,0,0,3,2
+n002,1,1,154,0,8,4
+n003,1,1,154,0,8,2
+n004,1,1,154,0,8,4
+n005,1,1,154,0,8,4
+n006,1,1,308,0,16,8
+n007,6,6,0,924,24,51

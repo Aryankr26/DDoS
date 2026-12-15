@@ -1,0 +1,151 @@
+{
+  "dataset_root": "D:\\HPC\\final_Project\\DDoS_project_outputs\\processed_full",
+  "audit_dir": "D:\\HPC\\final_Project\\HPC_MPI_OpenMP\\reports\\dataset_audit",
+  "output_dir": "D:\\HPC\\final_Project\\HPC_MPI_OpenMP\\data_prepared",
+  "format": {
+    "header": {
+      "format": "<8sIIQ8s",
+      "size_bytes": 32,
+      "magic": "HPCFLOW1",
+      "version": 1,
+      "record_size_bytes": 48,
+      "endianness": "little"
+    },
+    "record_fields": [
+      {
+        "name": "src",
+        "dtype": "<u4",
+        "offset_bytes": 0
+      },
+      {
+        "name": "dst",
+        "dtype": "<u4",
+        "offset_bytes": 4
+      },
+      {
+        "name": "fpk",
+        "dtype": "<u8",
+        "offset_bytes": 8
+      },
+      {
+        "name": "bpk",
+        "dtype": "<u8",
+        "offset_bytes": 16
+      },
+      {
+        "name": "fby",
+        "dtype": "<u8",
+        "offset_bytes": 24
+      },
+      {
+        "name": "bby",
+        "dtype": "<u8",
+        "offset_bytes": 32
+      },
+      {
+        "name": "duration_s",
+        "dtype": "<f8",
+        "offset_bytes": 40
+      }
+    ],
+    "counter_policy": "All packet/byte counts were audited as finite, nonnegative integers; encoded uint64.",
+    "label_policy": "Labels are only in the window manifest; the binary flow record contains no labels or attack type.",
+    "sort_order": [
+      "capture/split file",
+      "window_id",
+      "timestamp",
+      "file_id"
+    ]
+  },
+  "limit_windows": null,
+  "memory_limit": "2GB",
+  "threads": 4,
+  "batch_size": 65536,
+  "peak_rss_bytes": 2214461440,
+  "total_elapsed_seconds": 2646.7898271000013,
+  "integrity": {
+    "all_manifest_flow_counts_match": true,
+    "prepared_splits": 3
+  },
+  "splits": [
+    {
+      "split": "train",
+      "source_files": [
+        "D:\\HPC\\final_Project\\DDoS_project_outputs\\processed_full\\flows\\01-12__DrDoS_DNS.parquet",
+        "D:\\HPC\\final_Project\\DDoS_project_outputs\\processed_full\\flows\\01-12__DrDoS_LDAP.parquet",
+        "D:\\HPC\\final_Project\\DDoS_project_outputs\\processed_full\\flows\\01-12__DrDoS_MSSQL.parquet",
+        "D:\\HPC\\final_Project\\DDoS_project_outputs\\processed_full\\flows\\01-12__DrDoS_NetBIOS.parquet",
+        "D:\\HPC\\final_Project\\DDoS_project_outputs\\processed_full\\flows\\01-12__DrDoS_NTP.parquet",
+        "D:\\HPC\\final_Project\\DDoS_project_outputs\\processed_full\\flows\\01-12__DrDoS_SNMP.parquet",
+        "D:\\HPC\\final_Project\\DDoS_project_outputs\\processed_full\\flows\\01-12__DrDoS_SSDP.parquet",
+        "D:\\HPC\\final_Project\\DDoS_project_outputs\\processed_full\\flows\\01-12__DrDoS_UDP.parquet",
+        "D:\\HPC\\final_Project\\DDoS_project_outputs\\processed_full\\flows\\01-12__Syn.parquet",
+        "D:\\HPC\\final_Project\\DDoS_project_outputs\\processed_full\\flows\\01-12__TFTP.parquet",
+        "D:\\HPC\\final_Project\\DDoS_project_outputs\\processed_full\\flows\\01-12__UDPLag.parquet"
+      ],
+      "input_rows": 50063112,
+      "records_written": 50063112,
+      "windows": 5482,
+      "valid_windows": 3176,
+      "invalid_windows": 2306,
+      "records_checked_against_manifest": 5482,
+      "record_size_bytes": 48,
+      "binary_bytes": 2403029408,
+      "manifest_bytes": 1199780,
+      "peak_rss_bytes": 2214461440,
+      "elapsed_seconds": 2614.5475994000444,
+      "flows_per_second": 19147.906127808837,
+      "sha256": "c937d8a389820c4002d7e258fff9f0ba5c1b38c0e73bb884db324b24a9f75b1a",
+      "binary_path": "D:\\HPC\\final_Project\\HPC_MPI_OpenMP\\data_prepared\\train.flows.bin",
+      "manifest_path": "D:\\HPC\\final_Project\\HPC_MPI_OpenMP\\data_prepared\\train.windows.csv"
+    },
+    {
+      "split": "test",
+      "source_files": [
+        "D:\\HPC\\final_Project\\DDoS_project_outputs\\processed_full\\flows\\03-11__LDAP.parquet",
+        "D:\\HPC\\final_Project\\DDoS_project_outputs\\processed_full\\flows\\03-11__MSSQL.parquet",
+        "D:\\HPC\\final_Project\\DDoS_project_outputs\\processed_full\\flows\\03-11__NetBIOS.parquet",
+        "D:\\HPC\\final_Project\\DDoS_project_outputs\\processed_full\\flows\\03-11__Portmap.parquet",
+        "D:\\HPC\\final_Project\\DDoS_project_outputs\\processed_full\\flows\\03-11__Syn.parquet",
+        "D:\\HPC\\final_Project\\DDoS_project_outputs\\processed_full\\flows\\03-11__UDP.parquet",
+        "D:\\HPC\\final_Project\\DDoS_project_outputs\\processed_full\\flows\\03-11__UDPLag.parquet"
+      ],
+      "input_rows": 19881726,
+      "records_written": 19881726,
+      "windows": 4873,
+      "valid_windows": 1780,
+      "invalid_windows": 3093,
+      "records_checked_against_manifest": 4873,
+      "record_size_bytes": 48,
+      "binary_bytes": 954322880,
+      "manifest_bytes": 1051401,
+      "peak_rss_bytes": 2023149568,
+      "elapsed_seconds": 8.927364600007422,
+      "flows_per_second": 2227054.331351435,
+      "sha256": "2cf3ee9db74d935a03048264b36072245e1db60121c0490c51ebfc7546a950a5",
+      "binary_path": "D:\\HPC\\final_Project\\HPC_MPI_OpenMP\\data_prepared\\test.flows.bin",
+      "manifest_path": "D:\\HPC\\final_Project\\HPC_MPI_OpenMP\\data_prepared\\test.windows.csv"
+    },
+    {
+      "split": "external_validation",
+      "source_files": [
+        "D:\\HPC\\final_Project\\DDoS_project_outputs\\processed_full\\flows\\ids2018__NF-CICIDS2018-v3.parquet"
+      ],
+      "input_rows": 19486767,
+      "records_written": 19486767,
+      "windows": 72170,
+      "valid_windows": 57344,
+      "invalid_windows": 14826,
+      "records_checked_against_manifest": 72170,
+      "record_size_bytes": 48,
+      "binary_bytes": 935364848,
+      "manifest_bytes": 16428706,
+      "peak_rss_bytes": 2174971904,
+      "elapsed_seconds": 22.50283060001675,
+      "flows_per_second": 865969.5905094488,
+      "sha256": "0e34299224f5b25d4269880103b825a6dea1a4444b9471e1f8523b95ba128191",
+      "binary_path": "D:\\HPC\\final_Project\\HPC_MPI_OpenMP\\data_prepared\\external_validation.flows.bin",
+      "manifest_path": "D:\\HPC\\final_Project\\HPC_MPI_OpenMP\\data_prepared\\external_validation.windows.csv"
+    }
+  ]
+}

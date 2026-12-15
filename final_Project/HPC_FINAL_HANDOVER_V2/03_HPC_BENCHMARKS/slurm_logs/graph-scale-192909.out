@@ -1,0 +1,22 @@
+==========================================
+SLURM_CLUSTER_NAME = paramrudra
+SLURM_ARRAY_JOB_ID = 
+SLURM_ARRAY_TASK_ID = 
+SLURM_ARRAY_TASK_COUNT = 
+SLURM_ARRAY_TASK_MAX = 
+SLURM_ARRAY_TASK_MIN = 
+SLURM_JOB_ACCOUNT = cdacd
+SLURM_JOB_ID = 192909
+SLURM_JOB_NAME = c30-real_smoke-sequential
+SLURM_JOB_NODELIST = rdcn20
+SLURM_JOB_USER = amitkumar
+SLURM_JOB_UID = 56311
+SLURM_JOB_PARTITION = cpu
+SLURM_TASK_PID = 1098757
+SLURM_SUBMIT_DIR = /home/amitkumar/hpc_cluster/current_30_feature_smoke
+SLURM_CPUS_ON_NODE = 1
+SLURM_NTASKS = 1
+SLURM_TASK_PID = 1098757
+==========================================
+RUN_RESULT mode=sequential threads=1 schedule=static all_windows=25 valid_windows=14 invalid_windows=11 eligible_flows=605 all_input_flows=683 manifest_seconds=0.000464779 input_read_worker_seconds=3.4357e-05 graph_build_worker_seconds=0.000128162 feature_extraction_worker_seconds=3.8999e-05 processing_wall_seconds=0.000439159 output_write_seconds=0.00161745 edge_export_seconds=3.5e-08 total_wall_seconds=0.0025381 flows_per_second=238367 windows_per_second=5515.93 skipped_invalid_flows=78 peak_rss_bytes=4337664 output=/home/amitkumar/hpc_cluster/current_30_feature_smoke/results_cluster/real_smoke/train/sequential/cores_1/job_192909/repetition_1.features.csv
+BENCH_RUN job_id=192909 dataset_tag=real_smoke split=train mode=sequential cores=1 ranks=1 threads_per_rank=1 repetition=1 wrapper_wall_seconds=0.112901 exit_code=0 output=/home/amitkumar/hpc_cluster/current_30_feature_smoke/results_cluster/real_smoke/train/sequential/cores_1/job_192909/repetition_1.features.csv metrics=/home/amitkumar/hpc_cluster/current_30_feature_smoke/results_cluster/real_smoke/train/sequential/cores_1/job_192909/repetition_1.metrics.csv
