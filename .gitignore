@@ -5,8 +5,18 @@ DDoS Dataset/
 *.zip
 *.tar.gz
 
-# Project bundles / large generated handover data
-final_Project/
+# Project bundles / large generated data
+final_Project/HPC_FINAL_HANDOVER/
+final_Project/HPC_FINAL_HANDOVER.zip
+final_Project/DDoS_project_outputs/
+final_Project/processed_fast/
+final_Project/HPC_MPI_OpenMP/.venv/
+final_Project/HPC_MPI_OpenMP/build/
+final_Project/HPC_MPI_OpenMP/data_prepared/
+final_Project/HPC_MPI_OpenMP/data_prepared_*/
+final_Project/HPC_MPI_OpenMP/logs/
+final_Project/HPC_MPI_OpenMP/results_full/
+final_Project/HPC_MPI_OpenMP/outputs/
 
 # Smoke/test fixtures (generated)
 cluster-smoke/
