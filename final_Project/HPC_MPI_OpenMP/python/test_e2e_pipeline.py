@@ -199,6 +199,7 @@ def test_slurm_scripts() -> dict[str, Any]:
         "run_openmp_scaling.slurm",
         "run_mpi.slurm",
         "run_hybrid.slurm",
+        "run_hybrid_4x2.slurm",
         "run_cpu_ml.slurm",
         "run_gpu_mlp.slurm",
         "run_scaling.slurm",

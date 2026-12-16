@@ -5,7 +5,8 @@ if ($LASTEXITCODE -ne 0) { throw 'Build failed' }
 & (Join-Path $root 'build\test_graph_features.exe')
 if ($LASTEXITCODE -ne 0) { throw "Graph feature tests failed ($LASTEXITCODE)" }
 
-$python = Join-Path $root '.venv\Scripts\python.exe'
+$venvPython = Join-Path $root '.venv\Scripts\python.exe'
+$python = if (Test-Path $venvPython) { $venvPython } else { (Get-Command python -ErrorAction Stop).Source }
 & $python -m py_compile `
   (Join-Path $root 'python\audit_dataset.py') `
   (Join-Path $root 'python\prepare_inputs.py') `

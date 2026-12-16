@@ -1,4 +1,4 @@
-﻿# Scalable Hybrid MPI-OpenMP-GPU Framework for Graph-Based DDoS Detection
+# Scalable Hybrid MPI-OpenMP-GPU Framework for Graph-Based DDoS Detection
 
 This repository implements the project described in `PROJECT_SYNOPSIS_DDOS_FINAL (1).docx`: graph-based DDoS detection on CIC-DDoS2019 using 5-second traffic windows, flow/graph traffic fingerprints, ML baselines, and HPC implementations (sequential/OpenMP/MPI/hybrid/GPU prototype).
 
@@ -77,7 +77,7 @@ Pipeline B is the authoritative current implementation for the synopsis's HPC fe
 2. **Actual NVIDIA A100 CUDA MLP execution** — `train_ml_gpu.py` and `slurm/run_gpu_mlp.slurm` are implemented and verified on local `device=cpu`; A100 execution on `rdgpu01` is pending cluster storage/submission. (PENDING)
 3. **Reproducible committed notebook defaults** — notebook defaults to smoke mode (`RUN_TAG=fast`); full cleaned Parquet exists at `DDoS_project_outputs/processed_full/`. (PARTIAL)
 
-See `final_Project/PROJECT_SYNOPSIS_COMPLIANCE_AUDIT/` (`46/60` verified complete, `11` partial, `2` smoke-verified, `1` blocked) and `report.md` (§26) for full verification evidence.
+See `final_Project/PROJECT_SYNOPSIS_COMPLIANCE_AUDIT/` (`46/60` verified complete, `11` partial, `2` smoke-verified, `1` blocked), `final_Project/HPC_MPI_OpenMP/reports/HPC_STAGE_COMPLETION_REPORT.md`, `final_Project/HPC_MPI_OpenMP/reports/FROZEN_FEATURE_MANIFEST.json`, and `report.md` (§26–§27) for full verification evidence.
 
 ---
 

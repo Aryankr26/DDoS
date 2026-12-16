@@ -1,0 +1,57 @@
+{
+  "cluster": "paramrudra.cdacdelhi.in",
+  "account": "cdacd",
+  "qos": "chuk_delhi",
+  "partition": "cpu",
+  "scheduler_limits": {
+    "max_cpus_per_job": 10,
+    "max_gpus_per_job": 1,
+    "max_walltime": "12:00:00",
+    "node_topology": "2x Intel Xeon Gold 6240R @ 2.40GHz, 48 physical cores/node, 1 thread/core, 192,032 MB RAM"
+  },
+  "modules": ["compiler/gcc/12.3", "compiler/openmpi/4.1.5"],
+  "compile_flags": "-O3 -std=c++17 -Wall -Wextra -Wpedantic -fopenmp",
+  "repetitions_required": 3,
+  "strong_scaling_matrix": {
+    "sequential": [{"ranks": 1, "threads": 1, "cpus": 1, "nodes": 1, "script": "slurm/run_seq.slurm"}],
+    "openmp": [
+      {"ranks": 1, "threads": 2, "cpus": 2, "nodes": 1, "script": "slurm/run_openmp_scaling.slurm"},
+      {"ranks": 1, "threads": 4, "cpus": 4, "nodes": 1, "script": "slurm/run_openmp_scaling.slurm"},
+      {"ranks": 1, "threads": 6, "cpus": 6, "nodes": 1, "script": "slurm/run_openmp_scaling.slurm"},
+      {"ranks": 1, "threads": 8, "cpus": 8, "nodes": 1, "script": "slurm/run_openmp_scaling.slurm"},
+      {"ranks": 1, "threads": 10, "cpus": 10, "nodes": 1, "script": "slurm/run_openmp_scaling.slurm"}
+    ],
+    "pure_mpi_single_node": [
+      {"ranks": 2, "threads": 1, "cpus": 2, "nodes": 1, "script": "slurm/run_mpi.slurm"},
+      {"ranks": 4, "threads": 1, "cpus": 4, "nodes": 1, "script": "slurm/run_mpi.slurm"},
+      {"ranks": 8, "threads": 1, "cpus": 8, "nodes": 1, "script": "slurm/run_mpi.slurm"},
+      {"ranks": 10, "threads": 1, "cpus": 10, "nodes": 1, "script": "slurm/run_mpi.slurm"}
+    ],
+    "pure_mpi_multi_node": [
+      {"ranks": 10, "threads": 1, "cpus": 10, "nodes": 2, "ntasks_per_node": 5, "script": "slurm/run_scaling.slurm"}
+    ],
+    "hybrid_single_node": [
+      {"ranks": 2, "threads": 2, "cpus": 4, "nodes": 1, "script": "slurm/run_hybrid.slurm"},
+      {"ranks": 2, "threads": 4, "cpus": 8, "nodes": 1, "script": "slurm/run_hybrid.slurm"},
+      {"ranks": 4, "threads": 2, "cpus": 8, "nodes": 1, "script": "slurm/run_hybrid_4x2.slurm"},
+      {"ranks": 2, "threads": 5, "cpus": 10, "nodes": 1, "script": "slurm/run_hybrid.slurm"}
+    ],
+    "hybrid_multi_node": [
+      {"ranks": 2, "threads": 5, "cpus": 10, "nodes": 2, "ntasks_per_node": 1, "script": "slurm/run_scaling.slurm"}
+    ]
+  },
+  "weak_scaling_protocol": {
+    "status": "LOCALLY_MEASURED_ON_OPENMP_CLUSTER_PENDING",
+    "workload_per_worker": "250 windows x 1,000 flows/window = 250,000 flows per CPU",
+    "local_openmp_verified_points": [1, 2, 4, 6],
+    "cluster_planned_points": [1, 2, 4, 6, 8, 10]
+  },
+  "required_telemetry_fields": [
+    "experiment_id", "timestamp", "git_commit_sha", "hardware_node", "cpu_model",
+    "allocated_cpus", "mpi_ranks", "openmp_threads", "input_flows", "input_windows",
+    "compiler_options", "execution_mode", "total_wall_seconds", "processing_wall_seconds",
+    "flows_per_second", "peak_rss_bytes", "mpi_communication_seconds",
+    "output_file_path", "parity_validation_status", "slurm_job_id"
+  ],
+  "current_cluster_status": "BLOCKED_BY_HOME_STORAGE_AND_UNWRITABLE_SCRATCH"
+}

@@ -552,3 +552,14 @@ Following an interrupted OpenCode session, the uncommitted workspace was recover
 
 ### 26.5 PARAM Rudra Manual Cleanup & Execution Runbook
 Prepared at `final_Project/HPC_MPI_OpenMP/reports/PARAM_RUDRA_CLEANUP_AND_RUNBOOK.md` with read-only inventory commands, itemized backup manifest, and approval-gated cleanup/execution commands (no automated SSH or remote deletions performed).
+
+---
+
+## 27. Pre-ML HPC Verification, CLI/CRLF Fixes, Weak Scaling & Frozen Manifest Addendum (2026-12-16)
+
+1. **CLI `--mode=mpi` / `--mode=hybrid` Dispatch & CRLF Fix (`D7` Resolved):** Updated `final_Project/HPC_MPI_OpenMP/src/graph_processor.cpp` to parse `--option=value` flags, detect exact `--mode` values in `detect_requested_mode()`, and strip `\r` in `read_manifest_header()`/`load_manifest()`. Regression-tested in `python/verify_hpc_stage.py`: `--mode=mpi` and `--mode=hybrid` explicitly fail on the non-MPI build (`built without MPI support`), `--mode=openmp --threads=2` matches `0.0` error, and CRLF manifests succeed cleanly.
+2. **Canonical Dataset & 3-Way Parity Verification:** Live verification of `D:\HPC\DDoS_project_outputs\processed_full` (`reports/canonical_dataset_verification.json`) confirmed all `19` flow Parquet files (`89,431,605` rows, `1,231,189,827` bytes) and `62,300` valid coalesced windows (`3,176` train, `1,780` test, `57,344` external). Three-way real-data parity (`257` windows across all 3 splits) verified C++ `graph_processor.exe` vs NetworkX (`max_abs_error = 4.66e-10`) vs `extract_features.py` (`max_abs_error = 2.79e-09`, `max_rel_error = 1.07e-13`) across `static`, `dynamic`, and `guided` schedules.
+3. **OpenMP Weak Scaling & Schedule Comparison (Local Workstation):** Measured 3 repetitions at constant `250,000` flows/thread (`1T` `0.0758s`, `2T` `0.0897s` / `84.6%` E2E eff, `4T` `0.0959s` / `79.1%`, `6T` `0.1055s` / `71.9%`; `results_local_scaling/weak_scaling_summary.csv`). At `4T` on `1M` flows, `dynamic`/`guided` (`0.0921s`) outperformed `static` (`0.0998s`).
+4. **Hybrid `4x2` SLURM Script & Benchmark Matrix:** Added `slurm/run_hybrid_4x2.slurm` (LF line endings, `4` ranks × `2` threads = `8` CPUs `<= 10` limit) and `reports/PARAM_RUDRA_BENCHMARK_MATRIX.json`.
+5. **Frozen Canonical 30-Feature Outputs:** Froze the `62,300` valid-only 38-column (`8` metadata + `30` predictors) CSV and Zstd Parquet outputs under `final_Project/HPC_FINAL_HANDOVER_V2/01_ML_READY_DATA/` with tracked immutable SHA-256 manifest `reports/FROZEN_FEATURE_MANIFEST.json` and `reports/FROZEN_FEATURE_CHECKSUMS.sha256`.
+6. **Dedicated Pre-ML HPC Report:** Published `final_Project/HPC_MPI_OpenMP/reports/HPC_STAGE_COMPLETION_REPORT.md` covering all 14 required HPC sections. Local pre-ML HPC verification is complete; PARAM Rudra full/representative MPI, Hybrid, and weak-scaling cluster benchmarks remain **BLOCKED** by `/home` storage exhaustion (`1–5 MiB` free) and non-writable `/scratch`.

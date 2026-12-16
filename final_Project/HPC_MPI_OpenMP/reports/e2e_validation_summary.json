@@ -27,6 +27,6 @@
   {
     "test": "slurm_script_syntax_and_limits",
     "status": "PASS",
-    "detail": "Verified (static LF/SBATCH/control-block checks (no local bash)) on 6 scripts: run_openmp_scaling.slurm, run_mpi.slurm, run_hybrid.slurm, run_cpu_ml.slurm, run_gpu_mlp.slurm, run_scaling.slurm"
+    "detail": "Verified (static LF/SBATCH/control-block checks (no local bash)) on 7 scripts: run_openmp_scaling.slurm, run_mpi.slurm, run_hybrid.slurm, run_hybrid_4x2.slurm, run_cpu_ml.slurm, run_gpu_mlp.slurm, run_scaling.slurm"
   }
 ]
