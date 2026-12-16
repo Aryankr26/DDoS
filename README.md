@@ -18,9 +18,9 @@ This repository implements the project described in `PROJECT_SYNOPSIS_DDOS_FINAL
 | **Valid windows** | 62,300 (train 3,176 / test 1,780 / external 57,344) | 10,355 (train 5,482 / test 4,873) |
 | **Label rule** | ≥50% DDoS flow share → DDoS | `ddos_flow_count > 0` (any attack flow) |
 | **HPC modes** | sequential, OpenMP, MPI, hybrid (all 4) | sequential, OpenMP (legacy `benchmark_graph_openmp.cpp`) |
-| **GPU** | none (planned, not implemented) | CUDA graph aggregation only (`benchmark_graph_gpu.cu`) |
-| **ML** | none trained (planned) | LR / RF / MLP on legacy features (sklearn, CPU) |
-| **Status** | Correctness-verified (parity 0.0); performance measured for OpenMP; MPI/hybrid smoke-only | End-to-end ML results; legacy cluster timings |
+| **GPU** | PyTorch CUDA MLP implemented (`train_ml_gpu.py`, H2D/D2H/sync/mem; tested on local CPU, A100 run pending on Rudra) | CUDA graph aggregation only (`benchmark_graph_gpu.cu`) |
+| **ML** | LR / RF / sklearn MLP (`54` runs) + PyTorch MLP (`6` runs) trained on 30-feature Pipeline B output (`ml_results.csv`, `ml_gpu_results.csv`) | LR / RF / MLP on legacy 19-col features (sklearn, CPU) |
+| **Status** | Correctness-verified (parity 0.0); OpenMP scaling + 30-feature ML + 5-panel Streamlit dashboard verified; MPI/hybrid smoke-only | End-to-end ML results; legacy cluster timings |
 | **Metrics interchangeable?** | **No** — different features, labels, counts. Do not merge or compare as identical. | **No** |
 
 Pipeline B is the authoritative current implementation for the synopsis's HPC feature-engineering requirements. Pipeline A is preserved as relevant legacy evidence (all ML results, GPU graph aggregation, legacy cluster timings come from it).
@@ -51,17 +51,33 @@ Pipeline B is the authoritative current implementation for the synopsis's HPC fe
 
 ---
 
-## Missing synopsis requirements (not implemented / blocked)
+## Pipeline B ML, PyTorch MLP & Streamlit Dashboard (Completed 2026-12-16)
 
-1. **Streamlit dashboard** — 5 panels, zero code, zero dependency, zero history. (NOT IMPLEMENTED)
-2. **GPU-accelerated MLP training + inference** — no `torch`/`tensorflow`/`cupy`; MLP is `sklearn` CPU; only GPU code is legacy graph aggregation. (NOT IMPLEMENTED)
-3. **ML training/evaluation on the validated 30-feature dataset** — all LR/RF/MLP results are on Pipeline A legacy features. (NOT IMPLEMENTED on Pipeline B)
-4. **Cluster MPI/hybrid performance scaling** — correctness smoke only; full scaling blocked by PARAM Rudra `/home` storage exhaustion (1–5 MiB free, `/scratch` not user-writable). (BLOCKED BY INFRASTRUCTURE)
-5. **FPR as an emitted column** — derivable from `FP`/`TN`, not emitted. (PARTIAL)
-6. **Persisted models** — none (no `.pkl/.joblib/.onnx/.pt/.h5`). (NOT IMPLEMENTED)
-7. **Reproducible committed defaults** — notebook defaults to smoke mode (`RUN_TAG=fast`); reported numbers came from deleted `processed_full`. (PARTIAL)
+1. **Feature extraction from cleaned Parquet (`DDoS_project_outputs/processed_full`):**
+   ```powershell
+   python final_Project/HPC_MPI_OpenMP/python/extract_features.py --flow-dir DDoS_project_outputs/processed_full/flows --window-dir DDoS_project_outputs/processed_full --split train --output final_Project/HPC_MPI_OpenMP/results_local_scaling/ml/train_features.csv
+   ```
+2. **CPU ML & Ablation (`54` runs) + PyTorch MLP (`6` runs):**
+   ```powershell
+   python final_Project/HPC_MPI_OpenMP/python/train_ml.py --features-csv final_Project/HPC_MPI_OpenMP/results_local_scaling/ml/all_features.csv --results-dir final_Project/HPC_MPI_OpenMP/results_local_scaling/ml
+   python final_Project/HPC_MPI_OpenMP/python/train_ml_gpu.py --features-csv final_Project/HPC_MPI_OpenMP/results_local_scaling/ml/all_features.csv --results-dir final_Project/HPC_MPI_OpenMP/results_local_scaling/ml --device auto
+   ```
+3. **Launch 5-Panel Streamlit Dashboard:**
+   ```powershell
+   streamlit run final_Project/HPC_MPI_OpenMP/dashboard/app.py
+   ```
+4. **End-to-End Validation Suite:**
+   ```powershell
+   python final_Project/HPC_MPI_OpenMP/python/test_e2e_pipeline.py
+   ```
 
-See `final_Project/PROJECT_SYNOPSIS_COMPLIANCE_AUDIT/` (17 audit artifacts + cleanup manifest) for the full requirement matrix, issue register, remediation plan, and submission-readiness assessment.
+## Remaining cluster / infrastructure items (PARAM Rudra)
+
+1. **Cluster MPI/hybrid performance scaling** — correctness smoke only (`192909`, `192910`, `192920–192925`); full scaling blocked by PARAM Rudra `/home` storage exhaustion (1–5 MiB free, `/scratch` not user-writable). See `final_Project/HPC_MPI_OpenMP/reports/PARAM_RUDRA_CLEANUP_AND_RUNBOOK.md`. (BLOCKED BY INFRASTRUCTURE)
+2. **Actual NVIDIA A100 CUDA MLP execution** — `train_ml_gpu.py` and `slurm/run_gpu_mlp.slurm` are implemented and verified on local `device=cpu`; A100 execution on `rdgpu01` is pending cluster storage/submission. (PENDING)
+3. **Reproducible committed notebook defaults** — notebook defaults to smoke mode (`RUN_TAG=fast`); full cleaned Parquet exists at `DDoS_project_outputs/processed_full/`. (PARTIAL)
+
+See `final_Project/PROJECT_SYNOPSIS_COMPLIANCE_AUDIT/` (`46/60` verified complete, `11` partial, `2` smoke-verified, `1` blocked) and `report.md` (§26) for full verification evidence.
 
 ---
 

@@ -511,4 +511,44 @@ No false precision claimed; these are judgement scores grounded in the requireme
 
 **Deliverable artifacts:** 17 files in `final_Project/PROJECT_SYNOPSIS_COMPLIANCE_AUDIT/` (commit `112e2d8`): executive summary, requirements matrix, verification report, dataset/HPC/GPU/ML/dashboard/performance/correctness/reproducibility audits, issue register, remediation plan, architecture, submission readiness, final project status JSON, evidence log.
 
-**Git:** HEAD = `2b440c4` = `origin/audit/synopsis-compliance-cleanup-2026-12-16`; working tree clean; `report.md` committed on the audit branch (not merged into `main`).
+**Git:** Baseline audit committed at `8f662f1` on `audit/synopsis-compliance-cleanup-2026-12-16` (see §26 below for subsequent OpenCode recovery and Antigravity remediation).
+
+---
+
+## 26. Post-OpenCode Recovery, Remediation & Verification Addendum (2026-12-16)
+
+Following an interrupted OpenCode session, the uncommitted workspace was recovered, audited, debugged, and re-executed without discarding prior work.
+
+### 26.1 Critical Bugs Identified & Fixed in Recovered OpenCode Work
+1. **`extract_features.py` (Degree & Metadata Parity Fix):** `finalize_window_features()` previously computed `std_in_degree` and `std_out_degree` over nonzero-degree nodes only, omitting zero-in-degree / zero-out-degree nodes (`0.0` vs `0.4714` on asymmetric graphs), and `load_window_metadata()` did not coalesce the 10 train + 6 test multi-file CIC windows or emit `window_start_utc`/`window_end_utc` and `dataset:capture_id:wid` UIDs. Fixed and regenerated `all_features.csv` (`82,525` total / `62,300` valid windows), verified against `graph_features.cpp` (`max_mean_diff = 2.842e-14` across all 62,300 valid rows and exact match on all 6 representative windows).
+2. **`train_ml.py` (Model Overwrite & Prediction Schema Fix):** Replaced hardcoded `'+'.join(sorted(FEATURE_GROUPS.keys()))` with the active `group_name`, fixing overwritten `flow_only`/`graph_only` `.joblib` files and storing `feature_cols` inside all 54 saved `.joblib` packages for inference-time feature-order validation.
+3. **`train_ml_gpu.py` (Schema Persistence):** Added `feature_cols` and `feature_group` to saved PyTorch `.joblib` packages and `window_uid` to `ml_gpu_predictions.csv`.
+4. **`dashboard/app.py` (Path, Dependency, Caching & Live Inference Fix):** Fixed broken `PROJECT_ROOT` (`HERE.parent` instead of `HERE.parent.parent`), replaced uninstalled `plotly` with `altair`, added `@st.cache_data`/`@st.cache_resource`, fixed Panel 3 confusion matrices (which previously summed across 3 overwritten feature groups), added live `.joblib` model inference with feature-order validation, and corrected Panel 5 so local Pipeline B OpenMP scaling is no longer mislabeled as legacy.
+5. **SLURM Scripts (`slurm/run_openmp_scaling.slurm`, `run_mpi.slurm`, `run_hybrid.slurm`, `run_cpu_ml.slurm`, `run_gpu_mlp.slurm`):** Aligned binary paths (`bin/graph_processor`, `bin/graph_processor_mpi`), module names (`compiler/gcc/12.3`, `compiler/openmpi/4.1.5`, `cuda/12.3`, `python/3.9`), `srun --mpi=pmix_v4` (CPU MPI/hybrid only), LF line endings, and `MaxTRESPerJob=cpu=10` / `gres=gpu:1` guards (`run_hybrid.slurm` fixed to `--ntasks=2 --cpus-per-task=5`).
+
+### 26.2 Verified Pipeline B ML & PyTorch MLP Results (30-Feature Set, 62,300 Valid Windows)
+- **CPU `train_ml.py` (`54` runs = `3` models × `3` feature groups × `6` split directions):**
+  - `train -> test` (`combined`, 30 features): LR `Acc=0.9264, F1=0.9241, FPR=0.0586, PR-AUC=0.9655`; RF `Acc=0.9528, F1=0.9516, FPR=0.0365, PR-AUC=0.9913, ROC-AUC=0.9909`; MLP `Acc=0.9421, F1=0.9407, FPR=0.0487, PR-AUC=0.9769`.
+  - `train -> external_validation` (RF ablation): `flow_only` `F1=0.1442` (`FPR=0.2578, PR-AUC=0.5197`) → `graph_only` `F1=0.7248` (`FPR=0.0035, PR-AUC=0.7456`) → `combined` `F1=0.8291` (`FPR=0.0021, PR-AUC=0.8783, ROC-AUC=0.9969`).
+- **PyTorch MLP `train_ml_gpu.py` (`6` split directions on local `device=cpu`, `cuda_available=False`):**
+  - `train -> test` (`device=cpu`): `Acc=0.9410, F1=0.9392, FPR=0.0442, PR-AUC=0.9796, train_s=1.507, infer_s=0.0006`.
+  - `test -> train` (`device=cpu`): `Acc=0.8895, F1=0.9180, FPR=0.0413, PR-AUC=0.9803`.
+  - Actual NVIDIA A100 CUDA execution on PARAM Rudra remains **PENDING** (`slurm/run_gpu_mlp.slurm`).
+
+### 26.3 End-to-End Validation (`python/test_e2e_pipeline.py` -> `reports/e2e_validation_summary.json`)
+- `[PASS] cpp_unit_tests`: 4/4 unit tests pass.
+- `[PASS] dataset_integrity_schema_leakage`: 62,300 valid rows, 30 predictors, 0 nulls/NaNs/Infs, 0 split overlap, 0 leakage columns.
+- `[PASS] cpp_vs_python_feature_parity`: all 6 representative C++ windows and split means match (`max_mean_diff=2.842e-14`).
+- `[PASS] ml_models_inference_and_parity`: all 54 sklearn + 6 PyTorch saved models verified with `feature_cols` order checks and live inference parity.
+- `[PASS] streamlit_dashboard_5_panels`: all 5 panels rendered via `streamlit.testing.v1.AppTest` with zero exceptions.
+- `[PASS] slurm_script_syntax_and_limits`: all 6 SLURM scripts verified (LF line endings, `cdacd`/`chuk_delhi` resource caps, balanced control blocks; no local `bash` binary for `bash -n`).
+
+### 26.4 Updated Synopsis Compliance Matrix Tally (`02_SYNOPSIS_COMPLIANCE_MATRIX.csv`, 60 Rows)
+- **VERIFIED COMPLETE:** `46 / 60` (**76.7%**)
+- **PARTIALLY COMPLETE:** `11 / 60` (includes PyTorch CUDA MLP implemented/tested on CPU with A100 run pending, CPU/GPU utilisation, legacy GPU graph aggregation, notebook smoke defaults)
+- **IMPLEMENTED - SMOKE TEST VERIFIED:** `2 / 60` (MPI & Hybrid)
+- **BLOCKED:** `1 / 60` (PARAM Rudra cluster-scale MPI/Hybrid benchmarking due to `/home` storage exhaustion and non-writable `/scratch`)
+- **NOT IMPLEMENTED:** `0 / 60`
+
+### 26.5 PARAM Rudra Manual Cleanup & Execution Runbook
+Prepared at `final_Project/HPC_MPI_OpenMP/reports/PARAM_RUDRA_CLEANUP_AND_RUNBOOK.md` with read-only inventory commands, itemized backup manifest, and approval-gated cleanup/execution commands (no automated SSH or remote deletions performed).
