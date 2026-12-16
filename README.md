@@ -18,11 +18,11 @@ This repository implements the project described in `PROJECT_SYNOPSIS_DDOS_FINAL
 - `hpc_cluster/` — cluster-ready MPI/hybrid/GPU C++/CUDA sources, SLURM scripts, validation tests, reports.
 - `final_Project/HPC_MPI_OpenMP/` — final MPI/OpenMP pipeline (C++ processor + Python prep/validation/handover scripts + SLURM/scaling scripts).
 - `final_Project/HPC_FINAL_HANDOVER_V2/` — compact handover package (docs, graph statistics/samples, benchmark plots/log summaries; large feature CSV/parquet excluded from git).
-- `derived/` — tracked summary outputs (graph windows + key metrics/benchmark summaries).
-- Docs: `PROJECT_SYNOPSIS_DDOS_FINAL (1).docx`, `DDoS_Project_Dataset_Description_Simple (1).docx`, presentation PPTX.
+- `derived/` — tracked key outputs only (graph windows + key metrics/benchmark summaries).
+- Docs: `PROJECT_SYNOPSIS_DDOS_FINAL (1).docx`.
 
 ## Data (not tracked)
-Raw/large data is intentionally ignored (`01-12/`, `03-11/`, zips, tarballs, prepared bins, large parquet/csv handover data, venv/build outputs).
+Raw/large/local-only data is intentionally ignored (`01-12/`, `03-11/`, zips, tarballs, prepared bins, large parquet/csv handover data, venv/build outputs, PPTX/local draft docs).
 Place CIC-DDoS2019 CSVs under:
 ```text
 01-12/*.csv
