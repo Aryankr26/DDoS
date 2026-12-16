@@ -15,12 +15,27 @@ set -euo pipefail
 module load compiler/gcc/12.3 compiler/openmpi/4.1.5
 
 ROOT="${SLURM_SUBMIT_DIR:?Submit this job from the project directory}"
-STAGE_DIR="${STAGE_DIR:-$ROOT/cluster_stage_minimal}"
+if [[ ! -x "$ROOT/bin/graph_processor" && -x "$ROOT/../bin/graph_processor" ]]; then
+  ROOT="$(cd "$ROOT/.." && pwd)"
+fi
+
+if [[ -z "${STAGE_DIR:-}" ]]; then
+  if [[ -f "$ROOT/cluster_stage_minimal/strong_10m.flows.bin" ]]; then
+    STAGE_DIR="$ROOT/cluster_stage_minimal"
+  elif [[ -f "$ROOT/strong_10m.flows.bin" ]]; then
+    STAGE_DIR="$ROOT"
+  else
+    STAGE_DIR="$ROOT/cluster_stage_minimal"
+  fi
+fi
+
 WORKLOAD_TIER="${WORKLOAD_TIER:?Set WORKLOAD_TIER (rep_500k, strong_10m, weak_p1..weak_p10)}"
 MODE="${BENCH_MODE:?Set BENCH_MODE (sequential, openmp, mpi, hybrid)}"
-CORE_COUNT="${CORE_COUNT:?Set CORE_COUNT to allocated CPUs (1..10)}"
 REPETITIONS="${REPETITIONS:-3}"
 KEEP_OUTPUTS="${KEEP_OUTPUTS:-0}"
+
+ALLOCATED_CORES=$((SLURM_NTASKS * SLURM_CPUS_PER_TASK))
+CORE_COUNT="${CORE_COUNT:-$ALLOCATED_CORES}"
 
 case "$MODE" in
   sequential|openmp|mpi|hybrid) ;;
@@ -31,12 +46,10 @@ if [[ ! "$CORE_COUNT" =~ ^[1-9][0-9]*$ || ! "$REPETITIONS" =~ ^[1-9][0-9]*$ ]]; 
   echo "CORE_COUNT and REPETITIONS must be positive integers" >&2
   exit 2
 fi
-if (( CORE_COUNT > 10 )); then
-  echo "CORE_COUNT=$CORE_COUNT exceeds PARAM Rudra cdacd/chuk_delhi 10-CPU limit" >&2
+if (( ALLOCATED_CORES > 10 || CORE_COUNT > 10 )); then
+  echo "Requested CPUs ($ALLOCATED_CORES / CORE_COUNT=$CORE_COUNT) exceeds PARAM Rudra cdacd/chuk_delhi 10-CPU limit" >&2
   exit 2
 fi
-
-ALLOCATED_CORES=$((SLURM_NTASKS * SLURM_CPUS_PER_TASK))
 if (( ALLOCATED_CORES != CORE_COUNT )); then
   echo "CORE_COUNT=$CORE_COUNT != SLURM allocation ($SLURM_NTASKS x $SLURM_CPUS_PER_TASK = $ALLOCATED_CORES)" >&2
   exit 2
@@ -134,6 +147,7 @@ mkdir -p "$RESULT_DIR"
   echo "nodelist=$SLURM_JOB_NODELIST"
   echo "nodes=$SLURM_JOB_NUM_NODES ntasks=$SLURM_NTASKS cpus_per_task=$SLURM_CPUS_PER_TASK"
   echo "mode=$MODE workload_tier=$WORKLOAD_TIER"
+  echo "root=$ROOT stage_dir=$STAGE_DIR"
   lscpu | grep -E "Model name|Socket|Core|Thread|CPU\(s\)" || true
   g++ --version | head -n 1 || true
   mpirun --version | head -n 1 || true

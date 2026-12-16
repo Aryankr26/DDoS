@@ -20,7 +20,7 @@ This repository implements the project described in `PROJECT_SYNOPSIS_DDOS_FINAL
 | **HPC modes** | sequential, OpenMP, MPI, hybrid (all 4) | sequential, OpenMP (legacy `benchmark_graph_openmp.cpp`) |
 | **GPU** | PyTorch CUDA MLP implemented (`train_ml_gpu.py`, H2D/D2H/sync/mem; tested on local CPU, A100 run pending on Rudra) | CUDA graph aggregation only (`benchmark_graph_gpu.cu`) |
 | **ML** | LR / RF / sklearn MLP (`54` runs) + PyTorch MLP (`6` runs) trained on 30-feature Pipeline B output (`ml_results.csv`, `ml_gpu_results.csv`) | LR / RF / MLP on legacy 19-col features (sklearn, CPU) |
-| **Status** | Correctness-verified (parity 0.0); OpenMP scaling + 30-feature ML + 5-panel Streamlit dashboard verified; MPI/hybrid smoke-only | End-to-end ML results; legacy cluster timings |
+| **Status** | Correctness-verified (`62,300` local + `102` cluster reps, parity 0.0); PARAM Rudra single-node 10M-flow Seq/OpenMP/MPI/Hybrid strong + weak scaling verified (`7.26x` MPI, `7.20x` OpenMP, `7.15x` Hybrid); 30-feature ML + 5-panel Streamlit dashboard verified; multi-node & full 89.4M cluster scaling not run | **No** |
 | **Metrics interchangeable?** | **No** — different features, labels, counts. Do not merge or compare as identical. | **No** |
 
 Pipeline B is the authoritative current implementation for the synopsis's HPC feature-engineering requirements. Pipeline A is preserved as relevant legacy evidence (all ML results, GPU graph aggregation, legacy cluster timings come from it).
@@ -73,11 +73,11 @@ Pipeline B is the authoritative current implementation for the synopsis's HPC fe
 
 ## Remaining cluster / infrastructure items (PARAM Rudra)
 
-1. **Cluster MPI/hybrid performance scaling** — correctness smoke only (`192909`, `192910`, `192920–192925`); full scaling blocked by PARAM Rudra `/home` storage exhaustion (1–5 MiB free, `/scratch` not user-writable). See `final_Project/HPC_MPI_OpenMP/reports/PARAM_RUDRA_CLEANUP_AND_RUNBOOK.md`. (BLOCKED BY INFRASTRUCTURE)
+1. **Cluster MPI/hybrid & weak performance scaling (PARAM Rudra `rdcn20`, `N=1`):** Executed `34` active jobs (`102` repetitions, `0` failures, `102/102` parity PASS `max_abs_float_error=0.0`) on staged `HPCFLOW1` workloads (`rep_500k`, `strong_10m` `10M` flows, `weak_p1..weak_p10` `~1M` flows/CPU) using automated controller `scripts/run_cluster_benchmarks.sh`: Sequential `1x1` (`1.0122s`), Pure MPI `10x1` (`0.1394s`, **`7.26x`** E2E / **`8.00x`** kernel, `72.32M` flows/s), OpenMP `1x10` (`0.1406s`, **`7.20x`**, `148.4 MiB` total RSS, lowest launcher overhead), Hybrid `2x5` (`0.1415s`, **`7.15x`**). See `final_Project/HPC_MPI_OpenMP/reports/cluster_analysis/HPC_PERFORMANCE_ANALYSIS.md`. *(Scope note: all runs single-node `N=1`, `<= 10` CPUs; multi-node `N>=2` & full `89.4M`-flow cluster runs not executed.)* (SINGLE-NODE VERIFIED; FULL-89.4M / MULTI-NODE UNEXECUTED)
 2. **Actual NVIDIA A100 CUDA MLP execution** — `train_ml_gpu.py` and `slurm/run_gpu_mlp.slurm` are implemented and verified on local `device=cpu`; A100 execution on `rdgpu01` is pending cluster storage/submission. (PENDING)
 3. **Reproducible committed notebook defaults** — notebook defaults to smoke mode (`RUN_TAG=fast`); full cleaned Parquet exists at `DDoS_project_outputs/processed_full/`. (PARTIAL)
 
-See `final_Project/PROJECT_SYNOPSIS_COMPLIANCE_AUDIT/` (`46/60` verified complete, `11` partial, `2` smoke-verified, `1` blocked), `final_Project/HPC_MPI_OpenMP/reports/HPC_STAGE_COMPLETION_REPORT.md`, `final_Project/HPC_MPI_OpenMP/reports/FROZEN_FEATURE_MANIFEST.json`, and `report.md` (§26–§27) for full verification evidence.
+See `final_Project/PROJECT_SYNOPSIS_COMPLIANCE_AUDIT/` (`49/60` verified complete = `81.7%`, `11` partial, `0` smoke-only, `0` blocked), `final_Project/HPC_MPI_OpenMP/reports/HPC_STAGE_COMPLETION_REPORT.md`, `final_Project/HPC_MPI_OpenMP/reports/cluster_analysis/HPC_PERFORMANCE_ANALYSIS.md`, `final_Project/HPC_MPI_OpenMP/reports/FROZEN_FEATURE_MANIFEST.json`, and `report.md` (§26–§30) for full verification evidence.
 
 ---
 

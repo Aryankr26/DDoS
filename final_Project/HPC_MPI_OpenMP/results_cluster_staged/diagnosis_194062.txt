@@ -1,0 +1,38 @@
+=== sacct preflight (2026-12-16T15:32:58+05:30) ===
+JobID|JobName|Account|QOS|Partition|NNodes|AllocCPUS|Elapsed|MaxRSS|State|ExitCode
+194041|graph-staged|cdacd|chuk_delhi|cpu|1|1|00:00:01||COMPLETED|0:0
+194045|graph-staged|cdacd|chuk_delhi|cpu|1|2|00:00:01||COMPLETED|0:0
+194047|graph-staged|cdacd|chuk_delhi|cpu|1|2|00:00:03||COMPLETED|0:0
+194049|graph-staged|cdacd|chuk_delhi|cpu|1|4|00:00:02||COMPLETED|0:0
+194053|graph-staged|cdacd|chuk_delhi|cpu|1|1|00:00:06||COMPLETED|0:0
+194055|graph-staged|cdacd|chuk_delhi|cpu|1|2|00:00:04||COMPLETED|0:0
+194058|graph-staged|cdacd|chuk_delhi|cpu|1|4|00:00:04||COMPLETED|0:0
+194061|graph-staged|cdacd|chuk_delhi|cpu|1|6|00:00:03||COMPLETED|0:0
+194062|graph-staged|cdacd|chuk_delhi|cpu|1|8|00:00:00||FAILED|2:0
+
+=== 194062 logs check ===
+--- /home/amitkumar/hpc_cluster/cluster_stage_minimal/graph-staged-194062.out ---
+==========================================
+SLURM_CLUSTER_NAME = paramrudra
+SLURM_ARRAY_JOB_ID = 
+SLURM_ARRAY_TASK_ID = 
+SLURM_ARRAY_TASK_COUNT = 
+SLURM_ARRAY_TASK_MAX = 
+SLURM_ARRAY_TASK_MIN = 
+SLURM_JOB_ACCOUNT = cdacd
+SLURM_JOB_ID = 194062
+SLURM_JOB_NAME = graph-staged
+SLURM_JOB_NODELIST = rdcn20
+SLURM_JOB_USER = amitkumar
+SLURM_JOB_UID = 56311
+SLURM_JOB_PARTITION = cpu
+SLURM_TASK_PID = 1163050
+SLURM_SUBMIT_DIR = /home/amitkumar/hpc_cluster/cluster_stage_minimal
+SLURM_CPUS_ON_NODE = 8
+SLURM_NTASKS = 1
+SLURM_TASK_PID = 1163050
+==========================================
+--- /home/amitkumar/hpc_cluster/cluster_stage_minimal/graph-staged-194062.err ---
+CORE_COUNT=6 != SLURM allocation (1 x 8 = 8)
+
+=== job_194062 directories matching ===

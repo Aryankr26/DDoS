@@ -99,7 +99,8 @@ sha256sum ../param_rudra_staged_bundle.tar.gz
 
 tar -xzf ../param_rudra_staged_bundle.tar.gz
 rm -f ../param_rudra_staged_bundle.tar.gz
-(cd cluster_stage_minimal && sha256sum -c staged_checksums.sha256)
+# Normalize optional Windows CRLF line endings in memory without altering staged_checksums.sha256:
+(set -o pipefail; cd cluster_stage_minimal && sed 's/\r$//' staged_checksums.sha256 | sha256sum -c -)
 ```
 
 ---
@@ -219,7 +220,53 @@ tar -czf results_cluster_staged.tar.gz results_cluster_staged graph-staged-*.out
 Copy `results_cluster_staged.tar.gz` back to Windows:
 
 ```powershell
-scp -P 4422 amitkumar@paramrudra.cdacdelhi.in:/home/amitkumar/hpc_cluster/pipeline_b_staged/results_cluster_staged.tar.gz D:\HPC\final_Project\HPC_MPI_OpenMP\reports\
+scp -P 4422 amitkumar@paramrudra.cdacdelhi.in:/home/amitkumar/hpc_cluster/cluster_stage_minimal/results_cluster_staged.tar.gz D:\HPC\final_Project\HPC_MPI_OpenMP\reports\
 ```
 
-Then share/extract those logs so speedup, parallel efficiency, communication overhead, peak RSS, and parity summaries can be tabulated into `HPC_STAGE_COMPLETION_REPORT.md` and `report.md`.
+Then extract under Windows and generate final CSVs, Markdown report, and PNG/PDF plots:
+
+```powershell
+tar -xzf D:\HPC\final_Project\HPC_MPI_OpenMP\reports\results_cluster_staged.tar.gz -C D:\HPC\final_Project\HPC_MPI_OpenMP
+python D:\HPC\final_Project\HPC_MPI_OpenMP\python\analyze_staged_cluster_results.py --results-dir D:\HPC\final_Project\HPC_MPI_OpenMP\results_cluster_staged --stage-dir D:\HPC\final_Project\HPC_MPI_OpenMP\cluster_stage_minimal --out-dir D:\HPC\final_Project\HPC_MPI_OpenMP\reports\cluster_analysis
+```
+
+---
+
+## 8. Automated Benchmark Controller & CRLF Checksum Patch
+
+If your staged datasets and binaries are already unpacked in `/home/amitkumar/hpc_cluster/cluster_stage_minimal`:
+
+- **Lightweight patch bundle** (contains ONLY `scripts/run_cluster_benchmarks.sh` and this updated runbook, fixing CRLF line endings in `staged_checksums.sha256` via in-memory `sed 's/\r$//' staged_checksums.sha256 | sha256sum -c -` under `set -o pipefail` with all 12 checks mandatory):
+  `D:\HPC\final_Project\HPC_MPI_OpenMP\param_rudra_controller_patch.tar.gz`
+- **Full controller + SLURM + analyzer bundle** (`scripts/`, `slurm/`, `python/`):
+  `D:\HPC\final_Project\HPC_MPI_OpenMP\param_rudra_controller_bundle.tar.gz`
+
+Transfer the lightweight patch from Windows PowerShell:
+
+```powershell
+scp -P 4422 D:\HPC\final_Project\HPC_MPI_OpenMP\param_rudra_controller_patch.tar.gz amitkumar@paramrudra.cdacdelhi.in:/home/amitkumar/hpc_cluster/cluster_stage_minimal/
+```
+
+On PARAM Rudra (`login02`), unpack the patch (keeping any `.bak` intact), verify LF + CRLF checksum checking directly, run dry-runs (`--dry-run-only`), and execute the resumable controller:
+
+```bash
+cd /home/amitkumar/hpc_cluster/cluster_stage_minimal
+tar -xzf param_rudra_controller_patch.tar.gz
+rm -f param_rudra_controller_patch.tar.gz
+
+# Optional direct checksum sanity check (does not touch staged_checksums.sha256):
+bash scripts/run_cluster_benchmarks.sh --verify-checksums-dir "$PWD/cluster_stage_minimal"
+
+# Step A: Preflight validation + 194062 diagnosis + sbatch --test-only (NO real jobs submitted)
+bash scripts/run_cluster_benchmarks.sh --dry-run-only
+
+# Step B: Review results_cluster_staged/diagnosis_194062.txt, then execute all pending benchmarks sequentially:
+# (Automatically skips completed 3/3-PASS jobs such as 194041..194061 and resumes cleanly on interruption)
+bash scripts/run_cluster_benchmarks.sh
+
+# Optional: also test optional 2-node 8-CPU MPI & Hybrid configs if scheduler policy accepts --test-only:
+# bash scripts/run_cluster_benchmarks.sh --include-multinode --suite strong_10m
+
+# Step C: Package returned evidence (< 3 MiB) after controller completes
+tar -czf results_cluster_staged.tar.gz results_cluster_staged graph-staged-*.out graph-staged-*.err
+```

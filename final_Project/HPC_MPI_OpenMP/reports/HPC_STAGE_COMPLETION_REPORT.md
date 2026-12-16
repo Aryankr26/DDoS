@@ -120,4 +120,48 @@ To complete Sequential, OpenMP, Pure MPI, and Hybrid MPI+OpenMP cluster benchmar
    - `graph_processor.exe` Seq + OpenMP (`2, 4, 6T`) on `rep_500k` and OpenMP (`4, 6T`) on `strong_10m` matched `*.reference.features.csv` with `max_abs_float_error = 0.0`.
    - `weak_p1`, `weak_p2`, `weak_p4`, `weak_p6` executed reusing `strong_10m.flows.bin`, and `compare_feature_outputs.py --allow-subset` verified `weak_p4` (`559` valid windows, `16,770` features) against `strong_10m.reference.features.csv` with `max_abs_float_error = 0.0`.
    - Independent NetworkX validation (`validate_features.py`) passed on all `56` windows of `rep_500k` and `100` sampled windows of `strong_10m` (`max_abs_float_error = 3.638e-12`).
-4. **Cluster Execution Status — PENDING:** Manual copy-paste transfer, compilation, `sbatch --test-only`, and SLURM execution commands for `slurm/run_staged_benchmark.slurm` (3 repetitions, auto-parity verification + redundant `.features.csv` pruning via `KEEP_OUTPUTS=0`) are documented in `reports/PARAM_RUDRA_STORAGE_MINIMAL_GUIDE.md`. Cluster strong/weak speedup tables remain **PENDING** until the user executes the commands and returns `results_cluster_staged.tar.gz`.
+4. **Controller Automation & Execution Resolution:** Automated execution via `scripts/run_cluster_benchmarks.sh` (with CRLF-safe `sed 's/\r$//'` checksum normalization, `sbatch --test-only` gating, and automatic resume) completed the full staged cluster campaign on PARAM Rudra compute node `rdcn20`; verified empirical results follow in Section 16.
+
+---
+
+## 16. Verified PARAM Rudra Single-Node Experimental Results (`results_cluster_staged`, 34 Active Jobs / 102 Repetitions)
+
+**Hardware & Toolchain (`env_hardware.txt`):** Compute node `rdcn20`, `2 x Intel(R) Xeon(R) Gold 6240R CPU @ 2.40GHz` (`48` cores, `2` sockets × `24` cores, HT off), GCC `12.3.0`, Open MPI `4.1.5`, Slurm `cdacd`/`chuk_delhi` (`cpu` partition, `MaxTRESPerJob=cpu=10`). **Scope:** Every active job ran with `nodes=1` (single-node); **zero multi-node (`nodes >= 2`) and zero full `89.4M`-flow cluster runs were executed.**
+
+### 16.1 Audit of Returned Archive & Job `194062`
+- **Archive:** `results_cluster_staged.tar.gz` (`48,546` B, SHA-256 `2a31b30b631d7d405fe83bdc32ed80ddfd3a0eb6d5a195466e02372668829cf2`), containing `34` completed jobs × `3` repetitions = `102` `.run.csv` / `.metrics.csv` / `.parity.json` triples (`0` failures), `57` `.rank_workload.csv` files, and `35` job `.out`/`.err` log pairs.
+- **Matrix vs Extra Historical Runs:** `32` planned single-node configs (`4` `rep_500k`, `14` `strong_10m`, `14` `weak_scaling`) plus `2` extra historical 2-CPU `rep_500k` correctness runs (`194045` OpenMP `1x2`, `194047` MPI `2x1`); `0` duplicate superseded jobs.
+- **Job `194062` Root Cause (`results_cluster_staged/diagnosis_194062.txt`):** Failed with Slurm `ExitCode 2:0` at `Elapsed=00:00:00` due to `CORE_COUNT=6 != SLURM allocation (1 x 8 = 8)` before worker launch; rerun cleanly by the controller as job `194097` (`3/3` PASS).
+- **Parity Across All Cluster Runs (`HPC_PARITY_SUMMARY.csv`):** **`102/102` repetitions (`34/34` active jobs) PASSED with `max_abs_float_error = 0.0`.**
+
+### 16.2 Measured `strong_10m` Scaling (`10,003,107` Flows, `1,305` Windows, Single Node `rdcn20`)
+*(Using identical C++ E2E `total_wall_seconds` and kernel `processing_wall_seconds` boundaries; SLURM/PMIx launcher overhead `wrapper - total` and `ranks * max_rank_rss` aggregate memory bound reported separately.)*
+
+| Mode | Ranks×Threads | Job ID | Mean Total (s) | Stdev (s) | Median Total (s) | E2E Spd (Mean / Med) | E2E Eff % (Mean / Med) | Kernel Spd (Med) | Med Throughput (M flows/s) | Launcher OH (s) | Max-Rank / Agg RSS (MiB) |
+|---|---|---:|---:|---:|---:|---|---|---:|---:|---:|---|
+| Sequential | `1x1` | `194053` | `1.0122` | `0.0305` | `0.9946` | `1.00x / 1.00x` | `100.0% / 100.0%` | `1.00x` | `10.06` | `0.0886` | `21.0 / 21.0` |
+| OpenMP | `1x2` | `194055` | `0.5380` | `0.0140` | `0.5302` | `1.88x / 1.88x` | `94.1% / 93.8%` | `1.89x` | `18.87` | `0.0876` | `37.1 / 37.1` |
+| OpenMP | `1x4` | `194058` | `0.2956` | `0.0097` | `0.2904` | `3.42x / 3.43x` | `85.6% / 85.6%` | `3.50x` | `34.45` | `0.0911` | `67.3 / 67.3` |
+| OpenMP | `1x6` | `194061` | `0.2051` | `0.0062` | `0.2015` | `4.93x / 4.94x` | `82.2% / 82.3%` | `5.07x` | `49.64` | `0.0990` | `99.5 / 99.5` |
+| OpenMP | `1x8` | `194097` | `0.1696` | `0.0040` | `0.1700` | `5.97x / 5.85x` | `74.6% / 73.1%` | `6.29x` | `58.84` | `0.1097` | `122.2 / 122.2` |
+| OpenMP | `1x10` | `194099` | `0.1406` | `0.0041` | `0.1384` | `7.20x / 7.19x` | `72.0% / 71.9%` | `7.64x` | `72.29` | `0.1171` | `148.4 / 148.4` |
+| Pure MPI | `2x1` | `194101` | `0.5293` | `0.0081` | `0.5262` | `1.91x / 1.89x` | `95.6% / 94.5%` | `1.92x` | `19.01` | `0.5528` | `150.8 / 301.5` |
+| Pure MPI | `4x1` | `194103` | `0.2954` | `0.0193` | `0.2848` | `3.43x / 3.49x` | `85.7% / 87.3%` | `3.62x` | `35.12` | `0.5470` | `152.5 / 609.9` |
+| Pure MPI | `8x1` | `194105` | `0.1626` | `0.0041` | `0.1606` | `6.22x / 6.19x` | `77.8% / 77.4%` | `6.70x` | `62.28` | `0.5887` | `88.5 / 707.9` |
+| Pure MPI | `10x1` | `194107` | **`0.1394`** | `0.0032` | **`0.1383`** | **`7.26x / 7.19x`** | `72.6% / 71.9%` | **`8.00x`** | **`72.32`** | `0.5994` | `88.7 / 887.3` |
+| Hybrid | `2x2` | `194109` | `0.3052` | `0.0048` | `0.3037` | `3.32x / 3.28x` | `82.9% / 81.9%` | `3.45x` | `32.94` | `0.5616` | `165.9 / 331.9` |
+| Hybrid | `2x4` | `194111` | `0.1728` | `0.0070` | `0.1690` | `5.86x / 5.88x` | `73.2% / 73.5%` | `6.28x` | `59.18` | `0.5419` | `197.8 / 395.7` |
+| Hybrid | `4x2` | `194114` | `0.1756` | `0.0208` | `0.1636` | `5.76x / 6.08x` | `72.0% / 76.0%` | `6.50x` | `61.13` | `0.5525` | `167.2 / 669.0` |
+| Hybrid | `2x5` | `194116` | `0.1415` | `0.0059` | `0.1388` | `7.15x / 7.16x` | `71.5% / 71.6%` | `7.89x` | `72.05` | `0.5703` | `210.3 / 420.5` |
+
+### 16.3 Weak Scaling (`weak_p1..weak_p10`, ~1.0M Flows/CPU, Single Node `rdcn20`) & Biases
+- **Measured Performance (`HPC_WEAK_SCALING.csv`):** From `weak_p1` (`194118`, `0.1122s` mean / `0.1103s` median, `9.28M` flows/s) to `P=10`:
+  - OpenMP `1x10` (`194128`): `0.1400s` mean / `0.1376s` median (`80.1%` / `80.2%` E2E weak eff, `78.3%` norm throughput eff, `72.68M` flows/s, `146.6 MiB` RSS).
+  - Pure MPI `10x1` (`194136`): `0.1405s` mean / `0.1393s` median (`79.8%` / `79.2%` E2E weak eff, `78.0%`, `71.82M` flows/s).
+  - Hybrid `2x5` (`194144`): `0.1397s` mean / `0.1375s` median (`80.3%` / `80.2%` E2E weak eff, `78.5%`, `72.75M` flows/s).
+- **Methodological Biases Disclosed (`HPC_WEAK_WORKLOAD_AUDIT.csv`):**
+  1. `flows_per_cpu` varies `-2.27%` (`1,023,558` at `P=1` vs `1,000,310.7` at `P=10`), while window granularity jumps `+287.2%` at `P=8` (`2,571.8` flows/window and `25.63%` DDoS at `P=1` vs `9,956.9` flows/window and `47.35%` DDoS at `P=8`), explaining why `P=8` runs slightly slower than `P=10` across all 3 parallel modes.
+  2. All weak tiers seek within the same `480 MB` `strong_10m.flows.bin` file (`811`–`907` skipped windows at small `P`), so I/O cache footprint is constant rather than growing strictly proportionally with `P`.
+- **Key Engineering Tradeoffs:**
+  - **At 10 CPUs (C++ E2E):** MPI (`0.1394s`), OpenMP (`0.1406s`), and Hybrid (`0.1415s`) tie within `1.5%`, achieving `7.15x–7.26x` E2E speedup (`72%` efficiency) and LPT flow imbalance `0.0001%–0.0006%`.
+  - **Best Practical Single-Node Production Config (`<= 10` CPUs):** OpenMP `1x10` uses **`6.0x` less aggregate RAM** (`148.4 MiB` vs `887.3 MiB` bound in `mpi 10x1` and `420.5 MiB` in `hybrid 2x5`) and **`5.1x` less launcher overhead** (`0.117s` vs `0.599s` PMIx/OpenMPI `mlx5_0` init), giving the fastest total job wall time (`0.2577s` vs `0.7388s` wrapper wall). Multi-node scaling (`nodes >= 2`) remains untested.

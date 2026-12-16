@@ -1,0 +1,18 @@
+job_id=194049
+hostname=rdcn20
+nodelist=rdcn20
+nodes=1 ntasks=2 cpus_per_task=2
+mode=hybrid workload_tier=rep_500k
+CPU(s):              48
+On-line CPU(s) list: 0-47
+Thread(s) per core:  1
+Core(s) per socket:  24
+Socket(s):           2
+Model name:          Intel(R) Xeon(R) Gold 6240R CPU @ 2.40GHz
+NUMA node0 CPU(s):   0-23
+NUMA node1 CPU(s):   24-47
+g++ (GCC) 12.3.0
+mpirun (Open MPI) 4.1.5
+5be16160b2e657e96e2d74445ebf06e585353ed2f5f46a8726e58c029c7c1bf6  /home/amitkumar/hpc_cluster/cluster_stage_minimal/bin/graph_processor_mpi
+c6198b97f5db14e9b2a20eb4651bd53f4ce68744b58d566dbf67686784455a31  /home/amitkumar/hpc_cluster/cluster_stage_minimal/cluster_stage_minimal/rep_500k.flows.bin
+1f5a648461f560a7819727580ab2113f5408e7073bab078e4ac81441a34ba39b  /home/amitkumar/hpc_cluster/cluster_stage_minimal/cluster_stage_minimal/rep_500k.windows.csv

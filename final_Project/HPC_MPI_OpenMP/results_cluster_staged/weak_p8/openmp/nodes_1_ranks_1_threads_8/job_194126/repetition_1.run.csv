@@ -1,0 +1,2 @@
+job_id,workload_tier,mode,nodes,allocated_cores,ranks,threads_per_rank,repetition,wrapper_wall_seconds,exit_code,parity_report,metrics
+194126,weak_p8,openmp,1,8,1,8,1,0.326109,0,/home/amitkumar/hpc_cluster/cluster_stage_minimal/results_cluster_staged/weak_p8/openmp/nodes_1_ranks_1_threads_8/job_194126/repetition_1.parity.json,/home/amitkumar/hpc_cluster/cluster_stage_minimal/results_cluster_staged/weak_p8/openmp/nodes_1_ranks_1_threads_8/job_194126/repetition_1.metrics.csv
