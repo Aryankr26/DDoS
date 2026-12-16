@@ -1,0 +1,513 @@
+# Forensic Audit Report — Scalable Hybrid MPI–OpenMP–GPU Framework for Graph-Based DDoS Detection
+
+**Report date:** 2026-12-16  
+**Repository:** `https://github.com/Aryankr26/DDoS`  
+**Local root:** `D:\HPC`  
+**Branch:** `main`  
+**Audit (baseline) commit:** `112e2d8` — "Add synopsis compliance audit: 17 evidence-backed artifacts"  
+**Previous commit:** `c2073ca` — "Prune non-essential artifacts; keep synopsis-relevant project files"  
+**Pre-prune reference commit:** `d9d3b0c` — "Update README and add HPC handover v2 summaries/artifacts"  
+**Audit type:** read-only forensic audit; evidence-backed; no implementation files modified or deleted
+
+---
+
+## 1. Executive Summary
+
+### Intended project
+A scalable hybrid MPI–OpenMP–GPU framework for graph-based DDoS detection on the CIC-DDoS2019 dataset. The synopsis and presentation call for: 5-second temporal windows; directed weighted IP graphs; 12 flow + 18 graph = 30 features per window; Logistic Regression / Random Forest / MLP binary classification (Benign vs DDoS); flow-only / graph-only / combined ablation; sequential, OpenMP, MPI, and hybrid MPI+OpenMP CPU implementations; GPU-accelerated batched MLP training and inference with CPU/GPU transfer-overhead evaluation; metrics including accuracy, precision, recall, F1, FPR and PR-AUC; execution time, throughput, speedup, parallel efficiency and memory analysis; cross-dataset evaluation; and a Streamlit dashboard with five panels.
+
+### What was actually built
+Two distinct pipelines exist and are **not interchangeable**:
+
+- **Pipeline A — Legacy graph-window pipeline** (root-level Python/C++): `build_graph_windows.py` reads raw CIC-DDoS2019 CSVs into SQLite, aggregates 5-second graph windows, and writes `derived/graph_windows.csv` — **19 columns, 10,355 windows** (`01-12` = 5,482; `03-11` = 4,873). It drives `evaluate_models.py` (LR/RF/MLP, 2-way capture-day holdout), `evaluate_ablation.py` (flow/graph/combined ablation), `tune_thresholds.py`, `threshold_stability.py`, `benchmark_graph_openmp.cpp` (legacy C++ OpenMP), and `hpc_cluster/src/benchmark_graph_gpu.cu` (legacy CUDA graph aggregation). All ML results, GPU results, and legacy cluster timings come from this pipeline.
+- **Pipeline B — Current HPC feature-engineering pipeline** (`final_Project/HPC_MPI_OpenMP/`): C++ processor (`graph_processor.cpp` + `graph_features.cpp`) reads `HPCFLOW1` binary flow records from per-split manifests, builds directed weighted graphs per 5-second window, and emits a **41-column, 30-feature (12 flow + 18 graph)** output. It has sequential, OpenMP, MPI, and hybrid modes, all verified for correctness at zero error across 62,300 valid windows (train 3,176 / test 1,780 / external 57,344). No model training and no dashboard live on this pipeline.
+
+### Major achievements (verified)
+- Dataset fully reconciled: 89,431,605 cleaned flows across 19 Parquet files; 44/44 integrity checks pass; zero `window_uid` overlap between splits; zero label-leakage columns.
+- Graph construction mathematically correct: Welford statistics, `uint64` overflow guards, sparse edge aggregation, density excludes self-loops; validated against an independent NetworkX reference at max error **5.82e-11** (external split; train 7.28e-12, test 5.68e-14) over 1,800 checks.
+- Full-data parallel parity at **0.0** error across 62,300 rows × 5 thread counts; cluster portability parity at 0.0 across sequential/OpenMP/MPI/hybrid (14 real + 4 synthetic windows).
+- OpenMP scaling measured honestly to high standard: 45 runs, 3 reps/point, median/min/max/stdev; best **3.400×** (external, 6 threads), best efficiency **84.8%** (test, 2 threads); Amdahl serial fractions derived (train 37.1%, test 27.7%, external 15.3%); binary read does not parallelise (1.02×) — the binding constraint.
+- Six cluster smoke failures root-caused (CRLF manifest, PMIx launcher mismatch), fixed, rerun green; failure logs retained.
+
+### Missing work (against the synopsis)
+- **Streamlit dashboard:** NOT IMPLEMENTED — zero code, zero dependency, zero history.
+- **GPU MLP training/inference:** NOT IMPLEMENTED — no `torch`/`tensorflow`/`cupy`; MLP is `sklearn.MLPClassifier` on CPU. The only GPU code (`benchmark_graph_gpu.cu`) is graph aggregation on the **legacy** pipeline.
+- **ML on the validated 30-feature dataset:** NOT IMPLEMENTED — all LR/RF/MLP results are on the legacy 19-column pipeline.
+- **Cluster MPI/hybrid performance:** NOT MEASURED — correctness smoke only; full scaling blocked by PARAM Rudra `/home` storage exhaustion (1–5 MiB free, `/scratch` not user-writable).
+- **FPR:** not emitted as a column (derivable from `FP`/`TN`; audit recovered all 24 values).
+- **Persisted models:** none (no `.pkl/.joblib/.onnx/.pt/.h5`).
+
+### Overall verdict
+The core engineering (graph construction, feature extraction, HPC parallelism, validation) is **technically sound and well documented**, but the project as described in the synopsis is **not submission-ready**. Three synopsis-mandated deliverables are absent and one is externally blocked. Score as an HPC feature-engineering stage: **8.5/10**; against the synopsis as written: **3/10**; projected after remediation Phases 0–3: **8/10**.
+
+---
+
+## 2. Official Project Requirements
+
+Extracted from `PROJECT_SYNOPSIS_DDOS_FINAL (1).docx`, `DDoS_Project_Dataset_Description_Simple (1).docx`, and `Hybrid MPI–OpenMP–GPU Graph-Based DDoS Detection.pptx` (recovered byte-exact from commit `d9d3b0c` into `final_Project/PROJECT_SYNOPSIS_COMPLIANCE_AUDIT/_reference/`).
+
+| ID | Requirement | Source |
+|---|---|---|
+| R1 | CIC-DDoS2019 dataset processing | Synopsis / deck |
+| R2 | Flow-record cleaning and preprocessing | Synopsis |
+| R3 | 5-second temporal window generation | Synopsis |
+| R4 | Directed weighted graph construction | Synopsis |
+| R5 | Flow-level statistical feature extraction | Synopsis |
+| R6 | Graph-level feature extraction | Synopsis |
+| R7 | Combined fixed-length traffic fingerprints | Synopsis |
+| R8 | Benign vs DDoS binary classification | Synopsis |
+| R9 | Logistic Regression model | Synopsis |
+| R10 | Random Forest model | Synopsis |
+| R11 | Multilayer Perceptron model | Synopsis |
+| R12 | Flow-only / graph-only / combined ablation | Synopsis |
+| R13 | Sequential CPU reference | Synopsis |
+| R14 | OpenMP parallel implementation | Synopsis |
+| R15 | MPI distributed-memory implementation | Synopsis |
+| R16 | Hybrid MPI + OpenMP implementation | Synopsis |
+| R17 | GPU acceleration for batched MLP training + inference | Synopsis |
+| R18 | CPU/GPU computation + transfer-overhead evaluation | Synopsis |
+| R19 | Accuracy, precision, recall, F1, FPR, PR-AUC | Synopsis / deck slide 7 |
+| R20 | Execution time, throughput, speedup, efficiency, memory | Synopsis / deck slide 7 |
+| R21 | Cross-dataset evaluation where feasible | Synopsis |
+| R22 | Streamlit dashboard (5 panels) | Synopsis |
+| R23 | Scientific validation and reproducibility | Synopsis |
+| R24 | Final integrated demonstration | Synopsis |
+| R25 | Final report and defensible conclusions | Synopsis |
+
+Key formula references from the deck:
+- Slide 6: graph density `D = |E| / (|V|(|V| − 1))`; entropy `H = −Σ pᵢ log₂ pᵢ`.
+- Slide 7: `FPR = FP / (FP + TN)`; `Efficiency = Speedup / p`.
+- Slide 5: "Multiple nodes or GPUs are not assumed" — the implementation exceeds this assumption.
+
+A 60-row requirement matrix (R01–R60) with per-row status, severity, and evidence is maintained at `final_Project/PROJECT_SYNOPSIS_COMPLIANCE_AUDIT/02_SYNOPSIS_COMPLIANCE_MATRIX.csv`.
+
+---
+
+## 3. Intended Architecture vs Actual Architecture
+
+### Intended (synopsis)
+Raw CIC-DDoS2019 CSVs → cleaning/preprocessing → 5-second windows → directed weighted graphs → 30 fixed-length features → LR/RF/MLP training & evaluation → ablation → Streamlit dashboard; HPC backends: sequential, OpenMP, MPI, hybrid, GPU-MLP; results feed dashboard panels (traffic statistics, graph characteristics, predictions, metrics, execution-time comparison).
+
+### As-built (verified)
+```
+Raw CSVs (legacy)  --> build_graph_windows.py --> graph_windows.csv (19-col, 10,355 windows)
+                                                                           |
+                                                                           v
+                                                                  evaluate_models.py / evaluate_ablation.py
+                                                                  (LR/RF/MLP, sklearn, CPU, legacy features)
+
+HPCFLOW1 binaries (current) --> graph_processor.cpp/graph_features.cpp
+                                 (41-col, 30-feature, 62,300 valid windows)
+                                 modes: sequential / openmp / mpi / hybrid
+                                 validation: unit tests, NetworkX ref, full-data parity, cluster parity
+```
+**Divergences from synopsis:** no dashboard; no GPU-MLP (GPU is legacy graph aggregation only); ML targets legacy features not the 30-feature HPC output; two feature schemas coexist and are not interchangeable (see §18).
+
+Mermaid diagrams for both architectures are in `final_Project/PROJECT_SYNOPSIS_COMPLIANCE_AUDIT/14_ACTUAL_PROJECT_ARCHITECTURE.md`.
+
+---
+
+## 4. Complete Project Directory and Repository Map
+
+Top-level (`D:\HPC`):
+
+| Path | Role | Tracking |
+|---|---|---|
+| `01-12/`, `03-11/` | Raw CIC-DDoS2019 CSV captures (ignored in git) | gitignored |
+| `DDoS Dataset/` | Raw dataset bundle (ignored) | gitignored |
+| `CSV-01-12.zip` (2.3 GB), `CSV-03-11.zip` (919 MB) | Raw zips (ignored) | gitignored |
+| `build_graph_windows.py` | Pipeline A: CSV → SQLite → 5s graph windows | tracked |
+| `benchmark_graph_openmp.cpp` | Pipeline A legacy C++ OpenMP benchmark | tracked |
+| `evaluate_models.py` | Pipeline A: LR/RF/MLP cross-capture evaluation | tracked |
+| `evaluate_ablation.py` | Pipeline A: flow/graph/combined ablation | tracked |
+| `tune_thresholds.py`, `threshold_stability.py` | Pipeline A: threshold tuning / stability | tracked |
+| `derived/graph_windows.csv` | Pipeline A output: 10,355 windows, 19 cols | tracked |
+| `derived/cross_capture_results.csv` | Pipeline A ML results | tracked |
+| `derived/ablation_results.csv` | Pipeline A ablation results | tracked |
+| `derived/threshold_stability_summary.csv` | Pipeline A threshold results | tracked |
+| `hpc_cluster/` | Pipeline A cluster sources: MPI/OpenMP/CUDA, SLURM, reports | tracked |
+| `hpc_cluster/src/benchmark_graph_gpu.cu` | Pipeline A CUDA graph aggregation (GPU) | tracked |
+| `final_Project/HPC_MPI_OpenMP/` | Pipeline B: C++ HPC processor + Python prep/validation | tracked |
+| `final_Project/HPC_MPI_OpenMP/src/graph_processor.cpp` | Pipeline B: all 4 HPC modes | tracked |
+| `final_Project/HPC_MPI_OpenMP/src/graph_features.cpp/.hpp` | Pipeline B: 30 features | tracked |
+| `final_Project/HPC_FINAL_HANDOVER_V2/` | Handover package (docs, graph outputs, benchmarks, validation) | partially tracked; `01_ML_READY_DATA` gitignored |
+| `final_Project/PROJECT_SYNOPSIS_COMPLIANCE_AUDIT/` | This audit's 17 artifacts | tracked (commit 112e2d8) |
+| `README.md` | Project README | tracked |
+| `requirements.txt` | pandas, numpy, scikit-learn only | tracked |
+| `report.md` | This report | untracked |
+
+Total tracked files: **343** (321 at commit c2073ca + 22 added in 112e2d8). Git LFS is **not** configured; large binaries/datasets are gitignored.
+
+---
+
+## 5. Dataset Audit
+
+Source: `final_Project/HPC_MPI_OpenMP/reports/dataset_audit.json` (246 KB), `final_Project/HPC_FINAL_HANDOVER_V2/05_VALIDATION_REPORTS/dataset_validation.json`, `FINAL_HPC_REPORT.md`.
+
+### Primary dataset — CIC-DDoS2019
+- Original CSVs: **19 files** (11 train in `01-12/`, 8 test in `03-11/`; present locally, gitignored). Lock file `.~lock.UDPLag.csv#` in `03-11/` is correctly skipped by `build_graph_windows.py`.
+- Intermediate cleaned Parquet: **19 flow Parquet files + 3 window Parquet files** (11 train + 7 test + 1 external `NF-CICIDS2018-v3`) under `DDoS_project_outputs/processed_full/`, documented in `dataset_audit.json`. **This directory was deleted locally and is gitignored; only `dataset_audit.json` and `checksum_manifest.sha256` survive.**
+- Cleaned flow rows: **89,431,605**; bytes scanned: **1,231,189,827**
+- Integrity checks: **44 / 44 pass**, 0 failures
+- Duplicates removed: 482,799 from `03-11/Syn.csv`; 628,762 from external set
+
+### Splits (capture-aware, no same-day leakage)
+
+| Split | Capture | Cleaned flows | Windows | Valid | Invalid | Benign | DDoS | DDoS share |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Train | `01-12` (2018-12-01) | 50,063,112 | 5,482 | 3,176 | 2,306 | 896 | 2,280 | 71.79% |
+| Test | `03-11` (2018-11-03) | 19,881,726 | 4,873 | 1,780 | 3,093 | 904 | 876 | 49.21% |
+| External | `2018-v3` (NF-CSE-CIC-IDS2018-v3) | 19,486,767 (of 20,115,529) | 72,170 | 57,344 | 14,826 | 56,070 | 1,274 | 2.22% |
+
+### Labeling & leakage controls
+- Window label rule: ≥50% DDoS flow share → DDoS (documented in 3 places; threshold sweep 0.1–0.9).
+- Split overlap (`window_uid`): **0** for all three pairs.
+- Leakage columns present: **none** per split (`leakage_columns_present: []`).
+- Null/NaN/Inf: **0** across all splits.
+- Windowing: `WINDOW_SEC=5`, `MIN_FLOWS=10`, `MAX_OTHER_RATIO=0.05`.
+
+### Pipeline A legacy windowing (different label rule)
+`build_graph_windows.py:329` labels a window DDoS if `ddos_flow_count > 0` (any attack flow), **not** ≥50% attack share. This contradicts the documented ≥50% rule and means Pipeline A and Pipeline B labels are **not interchangeable**.
+
+### Data anomalies disclosed by the project
+- Repeated `window_uid` across file-boundary windows (10 train / 6 test merges) — corrected in the current pipeline.
+- External set retains far-timestamp rows (`drop_far_timestamps_setting_from_notebook = false`); label purity not guaranteed (disclosed in `LIMITATIONS.md`).
+
+---
+
+## 6. Preprocessing and Temporal Windowing
+
+### Pipeline B (current, authoritative)
+1. Raw CSVs → cleaned Parquet (`prepare_inputs.py`, source data now deleted locally; only `checksum_manifest.sha256` survives).
+2. Cleaned flows → `HPCFLOW1` binary records (32-byte header `<8sIIQ8s>` magic `HPCFLOW1`, 48-byte record, `static_assert`-verified padding).
+3. Per-split window manifest (CSV with `window_index`, `window_uid`, `dataset`, `capture_id`, `split`, `window_id`, epoch/UTC bounds, `flow_offset`, `flow_count`, `valid`, `label`).
+4. `graph_processor.cpp` `load_manifest()` validates: contiguous zero-based `window_index`, unique `window_uid`, exact 5-second boundaries (`end = start + 5`, `start = window_id × 5`), contiguous flow offsets, binary `valid`/`label`, header magic/version/record size, record-count agreement, file-size agreement, little-endian requirement.
+5. Per-window random-access read via `seekg` at `kHeaderSize + offset × kRecordSize`.
+
+### Pipeline A (legacy)
+`build_graph_windows.py` streams CSVs in chunks (default 200k rows), flooring timestamps to 5s (`__window_start`), aggregating flows/edges into SQLite, emitting `derived/graph_windows.csv` with 19 columns. Smoke cap via `--max-rows-per-file`; notebook commits `MAX_ROWS_PER_FILE=300000`, `RUN_TAG="fast"` (smoke-mode defaults, not reported-scale).
+
+---
+
+## 7. Graph Construction and Feature Extraction
+
+### Graph semantics (Pipeline B, verified line-by-line in `graph_features.cpp`)
+- Nodes = unique IP addresses (src and dst).
+- Directed edges `src → dst`; forward counter on `src→dst`, backward counter emitted as a separate `dst→src` edge only when backward packets/bytes > 0 (documented comment at line 139–144).
+- Repeated edges aggregate via `checked_add` uint64 guards (flow_count, packets, bytes).
+- Self-loops counted in degree and `num_edges` but **excluded from density numerator**.
+- Isolated nodes: none possible (every flow contributes src/dst to node set).
+- Empty window: returns zeroed features early.
+
+### 30-feature schema (verified names in code)
+
+**Flow features (12):** `flow_count`, `total_packets`, `total_bytes`, `mean_packets`, `std_packets`, `max_packets`, `mean_bytes`, `std_bytes`, `max_bytes`, `mean_duration`, `std_duration`, `max_duration`.
+
+**Graph features (18):** `num_nodes`, `num_edges`, `unique_src`, `unique_dst`, `avg_in_degree`, `max_in_degree`, `std_in_degree`, `avg_out_degree`, `max_out_degree`, `std_out_degree`, `graph_density`, `source_entropy`, `destination_entropy`, `source_concentration`, `destination_concentration`, `max_weighted_in_degree`, `max_weighted_out_degree`, `src_dst_ratio`.
+
+### Correctness evidence
+- Welford online algorithm; `long double` accumulation; population stddev (`m2 / count`).
+- Density uses `non_self_edges / (n × (n − 1))`, matching slide 6; entropy `−Σ p log₂ p` matching slide 6.
+- Independent NetworkX reference validation: max absolute error **7.28e-12 (train) / 5.68e-14 (test) / 5.82e-11 (external)** over 1,800 checks (20 windows × 30 features × 3 splits).
+- Formula fidelity cross-checked against `FEATURE_SPECIFICATION.md` and `FEATURE_EXTRACTION_METHOD.md`: no discrepancy.
+
+### Pipeline A legacy schema (different)
+19 columns: `capture, window_start, label, flow_count, source_ip_count, destination_ip_count, node_count, directed_edge_count, max_out_degree, max_in_degree, max_edge_flow_count, max_edge_flow_share, max_edge_packet_share, max_edge_byte_share, max_destination_flow_count, max_destination_flow_share, total_packets, total_bytes, mean_flow_duration`. Ablation uses **flow_only = 4 features** and **graph_only = 13 features** (17 total), not 12 + 18 = 30.
+
+**Conclusion:** Pipelines A and B produce different features, labels, and counts; their metrics must not be merged or compared as identical.
+
+---
+
+## 8. HPC Implementation
+
+### Sequential (`graph_processor.cpp` `run_local`, mode `sequential`)
+Single thread; reference correctness baseline; output deterministic.
+
+### OpenMP (`mode openmp`)
+`#pragma omp parallel`, `omp_set_dynamic(0)`, `omp_set_num_threads`, schedule static/dynamic/guided, thread-local `ifstream` per worker, pre-allocated result slots, atomic failure capture. Verified: 45 runs × 3 reps, local i5-11400 (6c/12t), MinGW g++ `-O2 -fopenmp`.
+
+### MPI (`mode mpi`, requires `HPC_USE_MPI`)
+`MPI_Init_thread(FUNNELED)`, LPT greedy partition by flow count (`assign_by_flow_count`), per-rank `.part` files, `MPI_Barrier`, `MPI_Reduce` (max), rank-0 deterministic merge via `merge_rank_parts` (sorted by `window_index`, duplicate detection). Smoke-verified at 2 ranks; **no performance measurement**.
+
+### Hybrid (`mode hybrid`, 2 ranks × 2 threads)
+MPI ranks each run OpenMP threads; minimum viable config 4 cores; smoke-verified; **no performance measurement**.
+
+### Mode dispatch defect
+`parse_arguments` accepts `--mode mpi` but **silently falls back to sequential for `--mode=mpi`** (bare-token only) — a CLI inconsistency worth fixing.
+
+### Memory
+Peak RSS via `GetProcessMemoryInfo` (Windows) / `VmHWM` (Linux). CPU and GPU utilisation **not measured**.
+
+---
+
+## 9. GPU Implementation
+
+### What exists
+`hpc_cluster/src/benchmark_graph_gpu.cu` (1,086 lines): CUDA sparse hash-table graph aggregation over CSV flow records. Host/device buffers, pinned memory, event timers, H2D/D2H timing, flow/window/edge invariants. **This is graph aggregation only.**
+
+### Verified GPU result
+Job `191563` on A100 80 GB PCIe (`rdgpu01`), exit `0:0`: 36,062,303 flows / 5,530 windows / 29,171 edges; GPU 30.281 s vs CPU 32.608 s = **1.077×**. Full 18-file run blocked by home-storage exhaustion. Honest result for an irregular, latency-bound workload.
+
+### What the synopsis requires (NOT implemented)
+- GPU-accelerated batched MLP **training** — absent.
+- GPU-accelerated MLP **inference** — absent.
+- No `torch`/`tensorflow`/`cupy` anywhere; MLP = `sklearn.MLPClassifier` on CPU.
+- No H2D/D2H transfer breakdown for MLP; no GPU utilisation sampling.
+
+**GPU functionality is aligned with graph aggregation, not with the synopsis's GPU-MLP requirement.** Marked NOT IMPLEMENTED for synopsis compliance.
+
+---
+
+## 10. Machine Learning
+
+All ML below is **Pipeline A legacy** (sklearn, CPU, 19-column features).
+
+### Models
+- Logistic Regression (`class_weight=balanced`, `max_iter=2000`, StandardScaler).
+- Random Forest (`n_estimators=300`, `class_weight=balanced_subsample`, `n_jobs=-1`).
+- MLP (`hidden_layer_sizes=(64,)`, `max_iter=1000`, StandardScaler, balanced sample weights).
+
+### Methodology
+Two-way capture-day holdout (01-12→03-11 and 03-11→01-12); threshold fixed at 0.5; PR-AUC reported as `average_precision` (scikit-learn); FPR computable from `FP`/`TN` but not emitted as a column.
+
+### Verified results (cross_capture_results.csv)
+
+| Direction | Model | Accuracy | F1 | FPR (derived) | PR-AUC | ROC-AUC |
+|---|---|---:|---:|---:|---:|---:|
+| 01-12 → 03-11 | LR | 0.7107 | 0.7679 | 0.1529 | 0.9235 | 0.7997 |
+| 01-12 → 03-11 | RF | 0.7568 | **0.8290** | 0.3891 | 0.9345 | 0.8251 |
+| 01-12 → 03-11 | MLP | 0.7166 | 0.7712 | 0.1274 | 0.9319 | 0.8137 |
+| 03-11 → 01-12 | LR | 0.8229 | 0.8958 | 0.2061 | 0.9906 | 0.9035 |
+| 03-11 → 01-12 | RF | **0.9009** | **0.9448** | 0.3091 | 0.9918 | 0.9149 |
+| 03-11 → 01-12 | MLP | 0.8533 | 0.9150 | 0.1733 | **0.9924** | 0.9184 |
+
+### Ablation (01-12 → 03-11, F1)
+- LR: flow 0.5705 / graph 0.7300 / combined 0.7679 → graph adds +0.197.
+- RF: flow 0.8180 / graph 0.8295 / combined 0.8290 → graph adds +0.011.
+- MLP: flow 0.6510 / graph 0.7823 / combined 0.7712.
+**Honest finding:** the graph-feature thesis is model-dependent; reported as-is.
+
+### Threshold tuning
+Improved in 2 of 6 configs; worst delta −0.0474; max threshold std 0.3251; retained as negative result.
+
+### Missing
+- No model trained on the 30-feature Pipeline B output (`build_v2_ml_and_qa.py` grep: no `fit`/`train`/`predict`; only schema/QA).
+- No persisted models (no `.pkl/.joblib/.onnx/.pt/.h5` tracked or in history).
+- No model can accept a current 30-feature fingerprint and return a prediction → integrated detection incomplete.
+
+---
+
+## 11. Dashboard
+
+**NOT IMPLEMENTED.** Search of working tree + full git history: zero matches for `streamlit`, `plotly`, `dash`, `gradio`, `bokeh`; `streamlit` never appears in any commit. `requirements.txt` = pandas, numpy, scikit-learn only. Five synopsis panels (traffic statistics, graph characteristics, predictions, metrics, execution-time comparison) have no code. The complete data layer exists; estimated effort ~1.5 days.
+
+---
+
+## 12. Testing and Scientific Validation
+
+Four layers, all passing:
+
+| Layer | Method | Result |
+|---|---|---|
+| L1 | C++ unit tests | 4 / 4 pass — compiled with `g++ -O2 -std=c++17` and **executed during this audit**: `PASS graph feature unit tests` |
+| L2 | Independent NetworkX reference | max err 5.82e-11 (external split; train 7.28e-12, test 5.68e-14) |
+| L3 | Full-data parallel parity | **0.0** across 62,300 rows × 5 thread counts |
+| L4 | Cluster portability parity | **0.0** across 4 modes (14 real + 4 synthetic windows) |
+
+Six cluster smoke failures root-caused (CRLF manifest → "Manifest missing field label"; `srun` without `--mpi=pmix_v4`), fixed, rerun green; failure logs retained. `build_graph_windows.py` validates required columns, non-empty labels/IPs, non-NaN numerics; `evaluate_models.py` validates binary labels, both classes per capture, finite features, duplicate capture/window rows.
+
+**Test executability (this audit):** C++ graph feature unit tests compiled with `g++ -O2 -std=c++17` and executed: **PASS**. Not executable locally: GPU correctness tests (no CUDA toolkit on Windows), MPI tests (Open MPI headers `mpi.h`/`omp.h` not installed), Python ML scripts (`evaluate_models.py`/etc. require the deleted `processed_full/` data; full raw-CSV processing is not resource-safe and smoke mode does not reproduce reported numbers).
+
+---
+
+## 13. Performance Evaluation
+
+Local OpenMP (i5-11400 6c/12t, MinGW g++ `-O2 -fopenmp`, 3 reps/point):
+
+| Split | Seq (s) | Best (s) | Threads | Speedup | Efficiency | Peak RSS MiB |
+|---|---:|---:|---:|---:|---:|---:|
+| Train | 3.927 | 1.766 | 8 | 2.223× | 27.8% | 26.2 → 103.4 |
+| Test | 1.613 | 0.592 | 8 | 2.723× | 34.0% | 15.7 |
+| External | 6.142 | 1.807 | 6 | **3.400×** | 56.7% | 91.3 |
+
+- Best efficiency: 84.8% (test, 2 threads).
+- Negative scaling present and reported: external 8T (2.299 s) slower than 6T (1.807 s).
+- Amdahl-derived serial fractions: train 37.1% (max 2.69×), test 27.7% (3.61×), external 15.3% (6.54×).
+- Phase attribution (train): graph build 4.55× at 8T; **read 1.02× (does not parallelise)** — binding constraint; feature extraction 0.1% of runtime.
+- GPU graph aggregation: 1.077× (legacy pipeline).
+- MPI/hybrid/cluster performance: **not measured** (blocked by PARAM Rudra `/home` storage: 1–5 MiB free, `/scratch` not user-writable, `MaxTRESPerJob=cpu=10`).
+- No CPU/GPU utilisation, no MLP transfer-overhead measurement.
+- No overclaiming found; legacy cluster timings correctly excluded from current claims.
+
+---
+
+## 14. End-to-End Integration Assessment
+
+**Not operational end-to-end.** The complete sequence dataset → graph features → trained model → detection output → dashboard is broken at three points:
+
+1. Pipeline B produces 30-feature windows, but **no model is trained on them** (no training code, no persisted model).
+2. **No GPU-MLP** exists, so the GPU training/inference leg of the synopsis is absent.
+3. **No dashboard** exists to consume predictions or benchmarks.
+
+Pipeline A is internally consistent end-to-end (CSV → windows → ML → results CSVs) but targets the legacy 19-column feature set and is not the authoritative current pipeline. The two pipelines must remain separate; merging their metrics would be invalid.
+
+---
+
+## 15. Complete Synopsis/PPT Compliance Matrix
+
+Maintained at `final_Project/PROJECT_SYNOPSIS_COMPLIANCE_AUDIT/02_SYNOPSIS_COMPLIANCE_MATRIX.csv` (60 rows R01–R60):
+
+| Status | Count |
+|---|---:|
+| VERIFIED COMPLETE | 34 |
+| PARTIALLY COMPLETE | 11 |
+| NOT IMPLEMENTED | 8 |
+| IMPLEMENTED — LEGACY PIPELINE ONLY | 4 |
+| IMPLEMENTED — SMOKE TEST VERIFIED | 2 |
+| BLOCKED BY INFRASTRUCTURE | 1 |
+
+Tally: 60/60. Details in `03_REQUIREMENT_VERIFICATION_REPORT.md` and `16_FINAL_PROJECT_STATUS.json`.
+
+---
+
+## 16. What Has Been Completed (verified only)
+
+- Dataset reconciliation: 89.4M flows, 44/44 checks, zero split overlap, zero leakage.
+- Graph construction + 30 features; formula-faithful; NetworkX-validated at ≤5.82e-11 (external split).
+- Four HPC modes implemented; sequential/OpenMP correctness + performance measured; MPI/hybrid correctness smoke-verified.
+- Full-data parity at 0.0; cluster portability parity at 0.0; six cluster failures fixed and rerun green.
+- Legacy ML (LR/RF/MLP), ablation, threshold tuning on Pipeline A; results honestly reported including negative findings.
+- 8 limitations disclosed in documentation (no overclaiming).
+- 17 audit artifacts published (commit `112e2d8`).
+
+---
+
+## 17. What Remains Incomplete
+
+- Streamlit dashboard (5 panels) — NOT IMPLEMENTED.
+- GPU MLP training + inference — NOT IMPLEMENTED.
+- ML training/evaluation on the validated 30-feature dataset — NOT IMPLEMENTED.
+- Cluster MPI/hybrid performance scaling — BLOCKED by PARAM Rudra storage.
+- FPR as an emitted column; persisted models; reproducible committed notebook defaults (smoke mode).
+
+---
+
+## 18. Technical Defects and Research Risks
+
+| ID | Severity | Defect | Root cause | Evidence | Risk |
+|---|---|---|---|---|---|
+| D1 | P0 | Dashboard absent | Never implemented | zero streamlit code/history | Synopsis deliverable missing |
+| D2 | P0 | GPU MLP absent | Scoping decision; no GPU ML framework | no torch/cupy; sklearn MLP CPU | Synopsis GPU requirement unmet |
+| D3 | P0 | ML on legacy features only | ML targets Pipeline A, not Pipeline B | `build_v2_ml_and_qa.py` no fit/train | Integrated detection incomplete |
+| D4 | P0 | Cluster scaling unmeasured | `/home` full; `/scratch` unwritable | `PARAM_CLUSTER_READINESS.md`, ENOSPC probe | Synopsis HPC scaling unverified |
+| D5 | P1 | Label rule mismatch | Pipeline A uses `ddos_flow_count > 0`; documented rule ≥50% | `build_graph_windows.py:329` | Pipelines A/B labels incompatible |
+| D6 | P1 | Feature-count mismatch | Legacy ablation 4+13=17 vs claimed 12+18=30 | `evaluate_ablation.py` | Results not comparable to synopsis |
+| D7 | P2 | `--mode=mpi` silently sequential | bare-token dispatch only | `graph_processor.cpp:346` | Silent wrong-mode execution |
+| D8 | P2 | No CPU/GPU utilisation | Not instrumented | code review | Synopsis metric R18/R19 incomplete |
+| D9 | P2 | FPR not emitted | Derivable only | `evaluate_models.py:83` | Synopsis metric R19 incomplete |
+| D10 | P3 | Notebook defaults smoke mode | `MAX_ROWS_PER_FILE=300000`, `RUN_TAG=fast` committed | notebook source | Reported numbers not reproducible from checkout |
+
+---
+
+## 19. Infrastructure and Environment
+
+- **Local:** Windows, Intel Core i5-11400 (6c/12t), MinGW g++ `-std=c++17 -O2 -fopenmp`; Python + pandas/numpy/sklearn.
+- **PARAM Rudra:** `paramrudra.cdacdelhi.in`, node `rdcn20`, 2× Xeon Gold 6240R (48 cores), 192,032 MB, GCC 12.3.0, Open MPI 4.1.5, Slurm 23.11.5, account `cdacd`, qos `chuk_delhi`, partition `cpu`, `MaxTRESPerJob=cpu=10`, 12 h wall, `srun --mpi=pmix_v4`.
+- **GPU:** NVIDIA A100 80 GB PCIe, `rdgpu01`.
+- **Blocker:** shared `/home` (25 TiB) at 100% with 1–5 MiB free; `/scratch` (120 TiB) `drwx--x--x root:root`, not user-writable; 24 MiB fsync probe failed `ENOSPC`. Correctly handled — no data deleted, no limits exceeded, no local timings substituted.
+- No CUDA toolkit confirmed on the local Windows machine for compiling `benchmark_graph_gpu.cu`.
+
+---
+
+## 20. Reproducibility Status
+
+Of 13 steps, **5 fully reproducible**; 8 blocked by deleted inputs (`01_ML_READY_DATA`, `processed_full`, `data_prepared`, `results_full`, `logs`) or smoke-mode notebook defaults. `prepare_inputs.py` cannot re-run (source Parquet deleted). Only `checksum_manifest.sha256` survives for the handover data. Two pipelines must be kept separate for any reproducibility claim.
+
+---
+
+## 21. Repository Quality and Cleanup Assessment
+
+- `report.md` — this master audit report (untracked at baseline; committed on cleanup branch in Phase E).
+- `final_Project/PROJECT_SYNOPSIS_COMPLIANCE_AUDIT/CLEANUP_MANIFEST.csv` — file-level cleanup classification for all 343 tracked files (Phase B deliverable).
+- `.pptx` and `*_Simple*.docx` gitignored (recovered text in `_reference/*.txt`).
+- Large raw zips and capture folders gitignored (appropriate).
+- `.gitignore` has broad `derived/*_predictions.csv` and `derived/representative_benchmarks/` exclusions — reasonable for noisy generated outputs.
+- No secrets, keys, or credentials found (scan of README/report/manifest clean).
+- **Cleanup actions taken (Phase C/D):** No tracked files were deleted, moved, or rewritten. Rationale: the tracked tree contains no build/cache/temp artifacts (all are gitignored); every tracked file is source code, documentation, or validation evidence. Per MASTER TASK rules 1–5, preservation is preferred. The cleanup manifest classifies every file and records "PRESERVE" as the proposed action for all 343 files; 9 files are flagged "Duplicate / superseded" (handover cpp snapshot, PNG plot renders, multi-format benchmark renderings) but retained because they are evidence and their removal is not high-confidence-safe.
+- **Changed files (cleanup branch `audit/synopsis-compliance-cleanup-2026-12-16`):**
+  - `README.md` — rewritten to distinguish the two pipelines, verified functionality, missing synopsis requirements, build/validation instructions, dataset inputs, and roadmap (132 insertions, 22 deletions).
+  - `report.md` — this report (Phase A corrections: NetworkX overall max = 5.82e-11 external; dataset CSV-vs-Parquet distinction; three-percentage clarification).
+  - `final_Project/PROJECT_SYNOPSIS_COMPLIANCE_AUDIT/CLEANUP_MANIFEST.csv` — new (343-row classification).
+- **Final repository structure (tracked):** 343 files at branch head; root = `build_graph_windows.py`, `evaluate_models.py`, `evaluate_ablation.py`, `benchmark_graph_openmp.cpp`, `tune_thresholds.py`, `threshold_stability.py`, `requirements.txt`, `README.md`, `report.md`, synopsis docx; `derived/` (8 result CSVs); `final_Project/` (HPC_MPI_OpenMP pipeline, HANDOVER_V2 handover package, audit artifacts); `hpc_cluster/` (legacy GPU/MPI/OpenMP sources + benchmarks).
+- No working algorithms were modified as cosmetic cleanup.
+
+---
+
+## 22. Prioritized Completion Roadmap
+
+| Phase | Action | Files to modify | Acceptance | Days |
+|---|---|---|---|---:|
+| 0 | Fix notebook defaults; add FPR column; persist models; entry-point pipeline-separation statement | notebook, `evaluate_models.py`, docs | committed defaults run at reported scale; FPR column present; `.joblib` saved | 0.5 |
+| 1 | Streamlit dashboard, 5 panels on existing data | new `dashboard/` or `app.py` | 5 panels load real CSVs | 1.5 |
+| 2 | Train/evaluate LR/RF/MLP on Pipeline B 30-feature output | `build_v2_ml_and_qa.py` or new trainer | models trained on 30 features; metrics match schema | 1.0 |
+| 3 | GPU MLP (train + inference) with H2D/D2H reporting | new CUDA/MLP or PyTorch CUDA | GPU vs CPU MLP comparison; transfer times measured | 1.5 |
+| 4 | Cluster MPI/hybrid scaling (requires storage relief) | SLURM scripts | 19 config scaling matrix on PARAM Rudra | 1.0 (blocked) |
+| 5 | Consolidate documentation; fix `--mode=mpi` dispatch | `graph_processor.cpp`, README | CLI consistent; docs unified | 0.5 |
+
+---
+
+## 23. Progress and Completion Percentage
+
+Weights (explicit): dataset/preprocessing 15%, graph/features 20%, HPC CPU 20%, GPU 10%, ML 15%, dashboard 10%, validation 5%, reproducibility 5%.
+
+- Implemented (code exists): ~68% — source files present that implement a capability, whether or not the output is synopsis-compliant or performance-verified.
+- Independently verified (this audit): ~55% — claims re-derived from primary evidence (JSON logs, source code, parity files) during this audit rather than taken from a README.
+- Synopsis compliance (per matrix): 34/60 verified complete ≈ **57%** — requirements whose expected evidence is present and matches; excludes 8 not implemented, 4 legacy-only, 2 smoke-only, 1 infrastructure-blocked.
+- Submission readiness: **not ready** (3/10 against synopsis)
+
+Note: these three percentages measure different things. Implemented counts code presence; verified counts audit-reproduced claims; synopsis compliance counts requirements fully evidenced against the synopsis. Do not treat them as interchangeable.
+
+No false precision claimed; these are judgement scores grounded in the requirement matrix.
+
+---
+
+## 24. Final Technical Verdict
+
+- Core concept technically sound? **Yes.**
+- Graph construction correct? **Yes** (verified, NetworkX ≤5.82e-11 external split).
+- Features mathematically correct? **Yes** (30 features, formula-faithful, overflow-safe).
+- ML experiments scientifically valid? **Partially** — valid on legacy features; honest ablations/negative results; but not on the 30-feature set and no GPU model.
+- MPI implemented properly? **Yes** (correctness smoke-verified; no performance measurement).
+- OpenMP implemented properly? **Yes** (measured, honest, no overclaim).
+- GPU aligned with synopsis? **No** — graph aggregation only; GPU-MLP absent.
+- System end-to-end operational? **No** — breaks at model training, GPU, and dashboard.
+- Performance claims defensible? **Yes** (local OpenMP measured; MPI/hybrid not claimed).
+- Repository reproducible? **Partially** (5/13 steps; inputs deleted).
+- Ready for submission? **No.**
+- Must fix before final demonstration: dashboard, GPU-MLP, 30-feature ML training, cluster scaling (or document infrastructure block), reproducible notebook defaults.
+
+---
+
+## 25. Evidence Index
+
+| Claim | Evidence | Status |
+|---|---|---|
+| 89,431,605 flows; 44/44 checks | `final_Project/HPC_MPI_OpenMP/reports/dataset_audit.json` | VERIFIED BY CURRENT AUDIT |
+| Zero split overlap | `.../dataset_validation.json` | VERIFIED BY CURRENT AUDIT |
+| 30 features (12 flow + 18 graph) | `final_Project/HPC_MPI_OpenMP/src/graph_features.cpp:259-275` | VERIFIED BY CURRENT AUDIT |
+| NetworkX ≤5.82e-11 (external split) | `final_Project/HPC_FINAL_HANDOVER_V2/05_VALIDATION_REPORTS/independent_networkx_validation.json` | VERIFIED BY CURRENT AUDIT |
+| Full-data parity 0.0 | `test_sequential_t1.parity.json`, `external_validation_openmp_t4.parity.json` | VERIFIED BY CURRENT AUDIT |
+| OpenMP 3.400× / 84.8% | `final_Project/HPC_FINAL_HANDOVER_V2/03_HPC_BENCHMARKS/benchmark_summary.csv` | VERIFIED BY CURRENT AUDIT |
+| GPU 1.077× job 191563 | `hpc_cluster/EXPERIMENT_LOG.md`, `derived/representative_benchmarks/gpu-full-*.csv` | SUPPORTED BY EXISTING ARTIFACT |
+| Legacy ML results | `derived/cross_capture_results.csv` | SUPPORTED BY EXISTING ARTIFACT |
+| Dashboard absent | `git log --all -S "streamlit"` zero; requirements.txt | VERIFIED BY CURRENT AUDIT |
+| GPU-MLP absent | no torch/cupy; sklearn MLP CPU | VERIFIED BY CURRENT AUDIT |
+| Label rule `>0` | `build_graph_windows.py:329` | VERIFIED BY CURRENT AUDIT |
+| Feature-count mismatch | `evaluate_ablation.py:7-31` | VERIFIED BY CURRENT AUDIT |
+| `--mode=mpi` fallback | `graph_processor.cpp:346` | VERIFIED BY CURRENT AUDIT |
+| Cluster storage blocker | `final_Project/HPC_MPI_OpenMP/reports/PARAM_CLUSTER_READINESS.md` | SUPPORTED BY EXISTING ARTIFACT |
+| Synopsis text recovered | `final_Project/PROJECT_SYNOPSIS_COMPLIANCE_AUDIT/_reference/synopsis.txt` (from `d9d3b0c`) | VERIFIED BY CURRENT AUDIT |
+
+**Deliverable artifacts:** 17 files in `final_Project/PROJECT_SYNOPSIS_COMPLIANCE_AUDIT/` (commit `112e2d8`): executive summary, requirements matrix, verification report, dataset/HPC/GPU/ML/dashboard/performance/correctness/reproducibility audits, issue register, remediation plan, architecture, submission readiness, final project status JSON, evidence log.
+
+**Git:** HEAD = `112e2d8` = `origin/main`; working tree clean except untracked `report.md` (this report, not yet committed).
