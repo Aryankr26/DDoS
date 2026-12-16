@@ -1,0 +1,314 @@
+PROJECT SYNOPSIS
+Project Title
+A Scalable Hybrid MPI–OpenMP–GPU Framework for Graph-Based DDoS Detection and Network Traffic Analysis
+1. Project Title Justification
+Distributed Denial-of-Service (DDoS) attacks are a major cybersecurity threat in which multiple compromised systems generate large volumes of network traffic towards a targeted server or network resource. These attacks can consume network bandwidth, exhaust server resources and disrupt the availability of online services.
+Traditional machine-learning-based DDoS detection approaches generally analyse network traffic using individual flow-level statistical features, such as packet counts, byte counts, flow duration and packet rates. Although these features are useful for identifying suspicious traffic, they do not explicitly represent communication relationships among multiple source and destination IP addresses.
+Graph-based modelling provides an alternative representation of network traffic. In this approach, IP addresses are represented as nodes, while communication between them is represented as directed and weighted edges. This makes it possible to analyse communication patterns, traffic distribution and relationships among network entities.
+However, processing large network traffic datasets, constructing communication graphs and extracting graph features can be computationally expensive. High Performance Computing (HPC) techniques can help distribute these workloads across multiple processors and compute nodes, while GPUs can accelerate suitable numerical and machine-learning operations.
+The proposed project combines graph-based traffic analysis, machine-learning-based DDoS detection and hybrid parallel computing using Message Passing Interface (MPI), OpenMP and GPU computing.
+The title reflects the three main aspects of the project:
+Graph-Based DDoS Detection: Represents network communication through graphs and uses graph-derived traffic features to identify DDoS behaviour.
+Hybrid MPI–OpenMP–GPU Framework: Explores distributed-memory, shared-memory and GPU-based parallel computing.
+Performance Evaluation: Compares detection performance and computational efficiency under different execution configurations.
+The project will investigate whether combining graph-based traffic fingerprints with hybrid parallel processing can provide an effective and computationally efficient approach to DDoS detection.
+2. Objectives and Scope of the Project
+2.1 Objectives
+The primary objective is to develop and evaluate a graph-based DDoS detection framework using hybrid high-performance computing techniques.
+The specific objectives are:
+To study and analyse publicly available network traffic datasets, particularly CIC-DDoS2019.
+To perform data preprocessing, including handling missing values, duplicate records, invalid values and inconsistent feature formats.
+To develop a temporal graph construction method in which source and destination IP addresses are represented as nodes and network communications are represented as directed, weighted edges.
+To generate traffic fingerprints by combining conventional flow-level statistical features with graph-level measurements.
+To develop and compare machine-learning models, including Logistic Regression, Random Forest and Multilayer Perceptron (MLP), for classifying benign and DDoS traffic.
+To investigate whether combining graph-based and flow-based features improves detection performance compared with using either feature representation independently.
+To implement parallel graph construction and feature extraction using OpenMP and MPI.
+To investigate GPU acceleration for suitable batched machine-learning training and inference operations.
+To compare sequential and parallel execution using execution time, throughput, speedup, parallel efficiency and memory utilisation.
+To develop a basic graphical dashboard for visualising network traffic analysis, detection results and parallel performance.
+2.2 Scope of the Project
+The project will focus on offline and replay-based analysis of network flow records rather than direct deployment on live routers or switches.
+Dataset selection
+Primary dataset – CIC-DDoS2019: This dataset will be used for data preprocessing, model development, graph construction, training and within-dataset evaluation. The 01-12 and 03-11 capture sets will be considered for separate-day evaluation, subject to data compatibility and the experimental split design.
+Optional secondary dataset – NF-CSE-CIC-IDS2018-v3: A selected subset containing benign and DDoS traffic may be used for additional cross-dataset testing if the primary implementation is completed within the available time.
+Classification
+The primary experiment will use binary classification:
+Benign traffic
+DDoS traffic
+Other attack categories in the secondary dataset will be excluded from the binary DDoS experiment.
+Graph construction and traffic fingerprinting
+Network flow records will be organised into fixed time windows, initially using five-second windows. Each window will be represented by a directed, weighted communication graph.
+Nodes will represent source and destination IP addresses.
+Directed edges will represent communication from one IP address to another.
+Edge weights will represent aggregated communication information, such as bytes, packets and flow counts.
+Graph-level measurements will be combined with selected flow-level features to generate a fixed-length numerical traffic fingerprint for each window.
+Machine-learning models
+The proposed models are:
+Logistic Regression
+Random Forest
+Multilayer Perceptron (MLP)
+The project will compare flow-only, graph-only and combined traffic fingerprints.
+HPC implementation
+The following execution configurations will be investigated:
+Sequential CPU execution.
+OpenMP-based shared-memory parallelism.
+MPI-based distributed processing.
+Combined MPI and OpenMP processing.
+MPI, OpenMP and GPU-based processing, where supported by the available computing environment.
+Dashboard
+A basic Streamlit dashboard will be developed to display traffic statistics, graph characteristics, benign/DDoS predictions, evaluation metrics and execution-time comparisons.
+The project will not initially include live packet interception, automatic attack mitigation, router configuration or production deployment. These may be considered as future extensions.
+3. Time Plan of the Project
+The project is planned for approximately one month and will be completed in four weeks.
+Week
+Planned Activities
+Expected Output
+Week 1
+Literature review, CIC-DDoS2019 dataset verification, data cleaning, label checking, feature selection and preprocessing
+Prepared dataset and preprocessing pipeline
+Week 2
+Sliding-window generation, graph construction, graph-feature extraction and traffic fingerprint generation
+Graph-based traffic fingerprint dataset
+Week 3
+Machine-learning model development, MPI and OpenMP implementation, GPU-based model execution where supported, and initial performance testing
+Working DDoS detection and parallel-processing prototype
+Week 4
+Sequential-versus-parallel comparison, detection evaluation, basic dashboard development, result analysis and report preparation
+Final prototype, performance results and project report
+3.1 Gantt Chart (Four-Week Project Schedule)
+Project activity
+W1
+W2
+W3
+W4
+Literature review and dataset verification
+●
+
+Data cleaning and preprocessing
+●
+
+Temporal graph construction
+
+●
+
+Graph features and traffic fingerprints
+
+●
+
+Sequential baseline and ML models
+
+●
+●
+
+MPI and OpenMP implementation
+
+●
+
+GPU integration (if supported)
+
+●
+
+Performance and detection evaluation
+
+●
+●
+Dashboard and final report
+
+●
+Figure 1. Planned activity by week; shaded cells indicate scheduled work. GPU integration is conditional on hardware availability.
+Implementation priority: The first priority will be to complete a working end-to-end prototype using CIC-DDoS2019. Additional dataset validation, extensive hyperparameter tuning and advanced dashboard functionality will be considered only if time permits.
+4. Explanation of the Identified Problem
+4.1 Problem Background
+The increasing dependence on internet-based applications, cloud services and digital infrastructure has increased the importance of network security. Among the different cyberattacks, Distributed Denial-of-Service attacks are particularly challenging because they involve multiple sources generating malicious traffic towards a common target.
+In a DDoS attack, multiple compromised devices or systems may simultaneously communicate with a victim server. The resulting traffic can consume bandwidth, processing resources and connection capacity, making legitimate services unavailable.
+Machine-learning-based DDoS detection systems analyse network traffic using features such as packet counts, flow duration, byte volumes, packet rates and protocol information.
+However, several challenges remain.
+4.2 Limitations of Existing Approaches
+1. Limitations of flow-based analysis
+Traditional flow-based models analyse individual network flow records. They can identify statistical differences between benign and malicious traffic but do not explicitly capture relationships between multiple communicating hosts.
+For example, a DDoS attack may involve numerous source IP addresses sending traffic towards one destination. Analysing individual records separately may not fully represent this collective communication behaviour.
+2. Lack of temporal communication analysis
+Network traffic changes over time. An attack may begin gradually, increase rapidly and then decrease. Analysing traffic within time windows can help identify changes in communication patterns and traffic intensity.
+3. Dataset quality and compatibility
+Public DDoS datasets may differ in feature definitions, traffic distributions, label formats and collection environments. Such differences can affect the reliability of model evaluation, particularly when a model is tested on a different dataset from the one used during training.
+4. Computational cost of large-scale traffic processing
+Processing millions of flow records, constructing communication graphs and extracting graph statistics can require considerable computation and memory. Sequential execution may become inefficient as the dataset size increases.
+5. Need to evaluate detection and computational performance together
+Detection accuracy alone does not indicate whether a system can process large volumes of traffic efficiently. Execution time, throughput, memory requirements, GPU transfer overhead and parallel scalability are also important considerations.
+4.3 Proposed Solution
+To address these challenges, the proposed project will develop a hybrid graph-based DDoS detection framework.
+First, network traffic records will be cleaned and organised into fixed time windows. A directed, weighted communication graph will then be constructed for each window.
+In this graph:
+Nodes represent source and destination IP addresses.
+Directed edges represent communication from one IP address to another.
+Edge weights represent aggregated communication information such as bytes, packets and flow counts.
+Next, graph-level measurements will be calculated. These will include the number of unique source and destination addresses, node and edge counts, degree statistics, graph density, traffic volume and source concentration.
+These graph measurements will be combined with selected flow-level statistical features to generate a fixed-length traffic fingerprint for each time window.
+The fingerprints will then be processed by machine-learning models to classify the corresponding traffic as benign or DDoS. The window-level ground-truth labels will be generated using the underlying flow labels and a documented attack-share rule.
+To investigate processing efficiency, the framework will use:
+MPI to distribute independent traffic windows or batches across processes.
+OpenMP to parallelise computations within individual compute nodes.
+GPU acceleration for suitable batched MLP training and inference operations.
+Finally, the framework will evaluate both detection performance and computational performance.
+4.4 Project Workflow
+The proposed workflow integrates temporal graph construction, hybrid parallel processing and machine-learning classification. The sequential CPU implementation provides the reference for evaluating the parallel configurations.
+
+Figure 1. Proposed hybrid MPI–OpenMP–GPU project workflow.
+5. Basic Concepts Related to the Project
+5.1 Distributed Denial-of-Service (DDoS)
+A Distributed Denial-of-Service attack is a cyberattack in which multiple systems generate large amounts of traffic towards a targeted server or network resource.
+The purpose is to exhaust resources such as bandwidth, memory, processing capacity or connection availability.
+5.2 Network Flow
+A network flow is a collection of packets associated with a communication session or flow definition. Flow records typically contain information such as:
+Source IP address
+Destination IP address
+Source and destination ports
+Protocol
+Flow duration
+Total packets
+Total bytes
+Packet and byte rates
+TCP-related flags
+Flow-based datasets provide numerical representations of network communication that can be used for machine-learning-based classification.
+5.3 Graph Theory and Communication Graphs
+A graph is a mathematical structure consisting of vertices (nodes) and edges (connections).
+For this project, a network communication graph will be represented as:
+G = (V, E)
+Where:
+V represents the set of network entities, such as IP addresses.
+E represents the set of communication relationships between those entities.
+A directed graph will be used because network communication has a source and a destination.
+A weighted graph will be used because different communications may involve different numbers of packets, bytes or flows.
+5.4 Temporal Graphs
+A temporal graph represents relationships that change over time.
+In the proposed framework, network flows will be divided into fixed time windows. A separate communication graph will be constructed for each window.
+For example, using five-second windows:
+Window 1: 0–5 seconds
+Window 2: 5–10 seconds
+Window 3: 10–15 seconds
+Each graph will represent the communication activities observed within its corresponding window.
+The sequence of these graph snapshots will help the framework examine changes in network traffic and communication structures over time.
+5.5 Traffic Fingerprint Generation
+A traffic fingerprint is a fixed-length numerical representation of network traffic within a particular time window.
+The proposed fingerprint will combine two categories of information.
+A. Flow-level features
+Flow count
+Average packet count
+Average flow duration
+Total traffic volume
+Packet and byte statistics
+B. Graph-level features
+Number of unique source IP addresses
+Number of unique destination IP addresses
+Number of graph nodes and edges
+Average and maximum in-degree
+Average and maximum out-degree
+Graph density
+Weighted degree or traffic volume
+Source entropy and concentration measurements
+These measurements will be combined to generate a numerical representation for each traffic window.
+The fingerprint generation stage transforms raw flow records and communication relationships into structured input for machine-learning models.
+5.6 Machine Learning Models
+Machine learning enables computers to identify patterns in data and make predictions using previously learned information.
+The proposed project will evaluate the following models:
+Logistic Regression: A supervised learning algorithm used as a simple classification baseline.
+Random Forest: An ensemble learning algorithm that combines multiple decision trees to classify network traffic.
+Multilayer Perceptron (MLP): A feed-forward artificial neural network that learns nonlinear relationships between input traffic features and output classes. The MLP will be the primary model considered for GPU-based batched training and inference.
+The models will be evaluated using flow-only, graph-only and combined traffic fingerprints.
+5.7 Message Passing Interface (MPI)
+MPI is a standard programming interface used for distributed-memory parallel computing.
+It allows multiple processes to communicate and exchange data across different compute nodes.
+In this project, MPI will be used to distribute independent traffic windows or batches across multiple processes so that different parts of the dataset can be processed concurrently.
+5.8 OpenMP
+OpenMP is an application programming interface used for shared-memory parallel programming.
+It allows multiple threads to execute computational tasks simultaneously within a shared-memory system.
+In this project, OpenMP will be used to parallelise graph construction and graph-feature extraction within individual compute nodes.
+5.9 GPU Computing
+A Graphics Processing Unit (GPU) is designed to execute many operations in parallel.
+GPU computing can accelerate suitable workloads, particularly batched numerical operations and neural-network training or inference.
+In the proposed framework, a GPU-enabled compute node will be used for MLP training and inference where supported. Data-transfer overhead between CPU memory and GPU memory will also be measured.
+5.10 Performance Evaluation Metrics
+The proposed system will be evaluated using two categories of metrics.
+A. Detection performance metrics
+Accuracy
+Precision
+Recall
+F1-score
+False-positive rate
+Precision–Recall Area Under the Curve (PR-AUC)
+B. HPC performance metrics
+Execution time
+Processing throughput
+Speedup
+Parallel efficiency
+CPU and GPU utilisation
+Memory consumption
+Host-to-device and device-to-host transfer time
+Speedup will be calculated as:
+Speedup = Sequential Execution Time / Parallel Execution Time
+Parallel efficiency will be calculated as:
+Parallel Efficiency = Speedup / Number of Processing Units
+For hybrid experiments, the number of MPI processes, OpenMP threads and compute nodes will be reported separately so that the results can be interpreted correctly.
+6. Literature Review Related to the Particular Problem
+6.1 DDoS Detection Datasets and Traffic Feature Analysis
+Sharafaldin, Lashkari, Hakak and Ghorbani (2019), in Developing Realistic Distributed Denial of Service (DDoS) Attack Dataset and Taxonomy, introduced the CIC-DDoS2019 dataset. Their work discusses DDoS attack categories, dataset generation and the use of network-flow features for DDoS detection and attack-family classification.
+The CIC-DDoS2019 dataset contains benign traffic and multiple DDoS attack categories. It provides flow-level records extracted using CICFlowMeter and is suitable for evaluating machine-learning-based DDoS detection methods.
+A 2025 study titled Efficient DDoS Detection with Minimal Features: High Accuracy Using CIC-DDoS2019 investigated the use of a small number of selected traffic features for DDoS classification. The study evaluated XGBoost and MLP models and demonstrated the relevance of feature selection and lightweight detection pipelines.
+Another recent study, A Lightweight Machine Learning Approach for DDoS Detection and Classification (2026), compared classical machine-learning models on CIC-DDoS2019 and investigated the trade-off between detection performance, memory consumption and inference time.
+These studies motivate the proposed project's data preprocessing, feature selection and machine-learning stages. The proposed framework will further investigate whether graph-level traffic measurements can provide useful information in addition to conventional flow-level features.
+6.2 Graph-Based DDoS Detection
+Bakar et al. (2023) proposed FTG-Net: Hierarchical Flow-to-Traffic Graph Neural Network for DDoS Attack Detection. The method combines flow-level and traffic-level relationships using a two-level hierarchical graph representation. Their work demonstrates how network communication structure can be incorporated into DDoS detection instead of relying exclusively on independent statistical feature vectors. Their reported experiments used CIC-IDS2017.
+Bakar et al. (2024) extended this research through FTG-Net-E: A Hierarchical Ensemble Graph Neural Network for DDoS Attack Detection. The proposed method uses an ensemble of graph neural networks to learn relationships between traffic flows at different levels of granularity. The study evaluated the method using CICIDS2017 and CICIDS2018 datasets.
+A 2024 study titled A Graph Convolutional Networks-Based DDoS Detection Model proposed a Graph Convolutional Network for identifying DDoS traffic. Its evaluation used the UNB CIC-IDS2017 DDoS dataset, demonstrating the application of graph convolutional learning to DDoS classification.
+Hayder et al. (2026), in A Multi-Scale Graph Neural Networks Ensemble Approach for Enhanced DDoS Detection, proposed a multi-scale graph-learning approach that analyses traffic at macro and micro levels. The authors evaluated their approach using UNSW-NB15, CICIDS2017 and CIC-DDoS2019. This work is particularly relevant because it includes the primary dataset selected for the proposed project.
+These studies establish the relevance of graph representations for DDoS detection. However, the proposed project will investigate a different implementation direction: extracting engineered graph-level numerical features and combining them with conventional flow-level features for classification using Logistic Regression, Random Forest and MLP. It will not require a full GNN architecture in its initial implementation.
+6.3 Temporal Graph-Based DDoS Detection
+Bala et al. (2026), in Temporal Flow-Based Dynamic Graph Neural Network with Robustness Interpretation for DoS/DDoS IoT Intrusion Detection, proposed a temporal flow-based graph-learning framework using Graph Attention Network v2 (GATv2).
+The study represents network traffic using temporal graphs and incorporates graph-level measurements such as source dispersion entropy and source concentration. It investigates the structural differences between benign, DoS and DDoS traffic using the TON_IoT dataset.
+This research is particularly relevant to the proposed project because it highlights the importance of temporal communication patterns and source-distribution characteristics in distinguishing distributed attacks.
+The proposed framework will investigate a simpler temporal graph approach based on fixed time windows and engineered graph-level features, with the aim of keeping graph construction and feature extraction computationally manageable.
+6.4 Recent Survey on Graph-Based DDoS Detection
+Hayder et al. (2026), in Graph and Transformer-Based Deep Learning Paradigms for DDoS Detection: A Systematic and Critical Survey, reviewed graph-based deep-learning and Transformer approaches for DDoS detection.
+The survey discusses graph construction strategies, GraphSAGE, GCN, GAT, spatio-temporal Transformer architectures, datasets, feature extraction and evaluation challenges.
+It also identifies important research challenges involving scalability, explainability, data imbalance and generalisation.
+This survey provides a useful overview of recent research directions and helps position the proposed project within the broader area of graph-based DDoS detection.
+6.5 Hybrid HPC and Parallel Graph Processing
+Sun et al. (2025), in CGCGraph: Efficient CPU-GPU Co-execution for Concurrent Dynamic Graph Processing, proposed a framework for CPU–GPU co-execution in dynamic graph processing. Their work investigates how CPU and GPU resources can be coordinated and highlights the importance of data movement and workload distribution.
+A separate study, Multi-GPU Graph Analytics (2017), presented a programmable graph-processing library designed to distribute graph workloads across multiple GPUs. The study examined scalability and performance for large graph-processing workloads.
+These studies provide background for investigating parallel graph processing and CPU–GPU coordination. The proposed project will explore MPI for distributing independent traffic windows, OpenMP for shared-memory parallelism and GPU acceleration for suitable machine-learning operations.
+The above graph-processing studies are not themselves DDoS detection systems. They are included to support the HPC implementation aspect of the proposed work.
+6.6 Research Gap
+The reviewed literature identifies the following research opportunities:
+Conventional flow-based DDoS detection approaches do not explicitly represent communication relationships among multiple network entities.
+Graph-based DDoS detection methods demonstrate the usefulness of network topology, but GNN-based approaches may introduce additional computational and memory requirements.
+Temporal graph characteristics, including source diversity and traffic concentration, provide useful information for analysing distributed attack behaviour.
+Feature selection and compact traffic representations are important for developing computationally efficient DDoS detection systems.
+The computational cost of graph construction and feature extraction should be considered when processing large network traffic datasets.
+Detection performance, graph-feature generation cost, CPU–GPU transfer overhead and hybrid parallel scalability should be evaluated together.
+To investigate these opportunities, the proposed project will develop a temporal graph-based DDoS detection framework using engineered traffic fingerprints and hybrid MPI–OpenMP–GPU processing.
+The framework will compare flow-only, graph-only and combined feature representations and evaluate computational efficiency under different parallel configurations.
+7. Expected Outcomes
+The expected outcomes of the project are:
+A cleaned and preprocessed CIC-DDoS2019 dataset with verified labels and selected features.
+A temporal directed, weighted graph construction module for network traffic analysis.
+A traffic fingerprint generation module combining flow-level and graph-level measurements.
+A machine-learning-based DDoS classification framework using Logistic Regression, Random Forest and MLP.
+A prototype implementation of MPI and OpenMP parallel processing, with GPU-based model computation where supported.
+A comparative evaluation of flow-only, graph-only and combined traffic fingerprints.
+An experimental comparison of sequential and parallel execution.
+An HPC performance analysis covering execution time, throughput, speedup, parallel efficiency, memory utilisation and CPU–GPU transfer overhead.
+A basic graphical dashboard for visualising network traffic fingerprints, detection results and parallel performance comparisons.
+A final project report documenting the methodology, experimental findings, limitations and possible future extensions.
+8. References
+[1] I. Sharafaldin, A. H. Lashkari, S. Hakak, and A. A. Ghorbani, “Developing Realistic Distributed Denial of Service (DDoS) Attack Dataset and Taxonomy,” 2019 International Carnahan Conference on Security Technology (ICCST), 2019. DOI: https://doi.org/10.1109/CCST.2019.8888419.
+[2] Canadian Institute for Cybersecurity, “DDoS Evaluation Dataset (CIC-DDoS2019).” Available: https://www.unb.ca/cic/datasets/ddos-2019.html.
+[3] R. Abu Bakar, L. De Marinis, F. Cugini, and F. Paolucci, “FTG-Net: Hierarchical Flow-to-Traffic Graph Neural Network for DDoS Attack Detection,” 2023 IEEE 24th International Conference on High Performance Switching and Routing (HPSR), 2023. DOI: https://doi.org/10.1109/HPSR57248.2023.10147929.
+[4] R. Abu Bakar, L. De Marinis, F. Cugini, and F. Paolucci, “FTG-Net-E: A Hierarchical Ensemble Graph Neural Network for DDoS Attack Detection,” Computer Networks, vol. 250, article 110508, 2024. DOI: https://doi.org/10.1016/j.comnet.2024.110508.
+[5] “A Graph Convolutional Networks-Based DDoS Detection Model,” 2024 IEEE International Systems Conference (SysCon), 2024. DOI: https://doi.org/10.1109/SysCon61195.2024.10553611.
+[6] N. M. M. A. Hayder, S. A. H. Seno, H. Noori, D. Zabihzadeh, and M. E. Manaa, “A Multi-Scale Graph Neural Networks Ensemble Approach for Enhanced DDoS Detection,” Computers, Materials & Continua, vol. 87, no. 1, 2026. DOI: https://doi.org/10.32604/cmc.2025.073236.
+[7] T. J. Bala et al., “Temporal Flow-Based Dynamic Graph Neural Network with Robustness Interpretation for DoS/DDoS IoT Intrusion Detection,” Defence Technology, available online June 2026. DOI: https://doi.org/10.1016/j.dt.2026.06.002.
+[8] N. M. M. A. Hayder, S. A. H. Seno, M. E. Manaa, H. Noori, and D. Zabihzadeh, “Graph and Transformer-Based Deep Learning Paradigms for DDoS Detection: A Systematic and Critical Survey,” Computers, Materials & Continua, vol. 88, no. 1, 2026. DOI: https://doi.org/10.32604/cmc.2026.078546.
+[9] “Efficient DDoS Detection with Minimal Features: High Accuracy Using CIC-DDoS2019,” Procedia Computer Science, vol. 265, pp. 124–131, 2025. DOI: https://doi.org/10.1016/j.procs.2025.07.164.
+[10] O. Ebrahem, S. Dowaji, and S. Alhammoud, “A Lightweight Machine Learning Approach for DDoS Detection and Classification,” Scientific Reports, vol. 16, article 16895, 2026. DOI: https://doi.org/10.1038/s41598-026-48535-x.
+[11] Y. Sun et al., “CGCGraph: Efficient CPU-GPU Co-execution for Concurrent Dynamic Graph Processing,” ACM Transactions on Architecture and Code Optimization, vol. 22, no. 3, article 91, 2025. DOI: https://doi.org/10.1145/3744904.
+[12] “Multi-GPU Graph Analytics,” 2017 IEEE International Parallel and Distributed Processing Symposium (IPDPS), 2017. DOI: https://doi.org/10.1109/IPDPS.2017.117.

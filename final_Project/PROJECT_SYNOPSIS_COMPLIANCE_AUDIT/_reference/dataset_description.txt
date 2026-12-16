@@ -1,0 +1,272 @@
+Dataset Description for the HPC-Based DDoS Detection Project
+Project: Design and Performance Evaluation of a Hybrid MPI–OpenMP–GPU Framework for Graph-Based DDoS Detection and Network Traffic Analysis
+1. CIC-DDoS2019 Dataset
+Role: Primary dataset. Source: Canadian Institute for Cybersecurity (CIC), University of New Brunswick. Format: CSV. The collected directory structure has two folders, 01-12 and 03-11, with 18 CSV files in total. The dataset contains benign traffic and multiple DDoS attack categories.
+Dataset organisation and attack categories
+Folder
+CSV file
+Attack label/category noted
+01-12
+DrDoS_DNS
+DNS
+01-12
+DrDoS_LDAP
+LDAP
+01-12
+DrDoS_MSSQL
+MSSQL
+01-12
+DrDoS_NTP
+NTP
+01-12
+DrDoS_NetBIOS
+NetBIOS
+01-12
+DrDoS_SNMP
+SNMP
+01-12
+DrDoS_SSDP
+SSDP
+01-12
+DrDoS_UDP
+UDP
+01-12
+Syn
+SYN Flood
+01-12
+TFTP
+TFTP
+01-12
+UDPLag
+UDP-Lag / WebDDoS
+03-11
+LDAP
+LDAP and NetBIOS
+03-11
+MSSQL
+MSSQL and LDAP
+03-11
+NetBIOS
+NetBIOS
+03-11
+Portmap
+Portmap
+03-11
+Syn
+SYN
+03-11
+UDP
+UDP and MSSQL
+03-11
+UDPLag
+SYN, UDP and UDP-Lag
+The inspected sample from DrDoS_DNS.csv contained 5,000 rows and 88 columns: 4,413 DrDoS_DNS records and 587 BENIGN records. Source IP, destination IP, timestamp and a label field were present in the inspected file.
+Flow counts reported for the inspected CSV files
+The following counts are transcribed from the earlier dataset inspection notes. They should be treated as file-level reported counts and rechecked against the downloaded CSV files before being quoted as final dataset statistics.
+01-12 CSV
+Attack flows
+Benign flows
+DrDoS_DNS
+5,071,011
+3,402
+DrDoS_LDAP
+2,179,930
+1,612
+DrDoS_MSSQL
+4,522,492
+2,006
+DrDoS_NTP
+1,202,642
+14,365
+DrDoS_NetBIOS
+4,093,279
+1,707
+DrDoS_SNMP
+5,159,870
+1,507
+DrDoS_SSDP
+2,610,611
+763
+DrDoS_UDP
+3,134,645
+2,157
+Syn
+1,582,289
+392
+TFTP
+20,082,580
+25,247
+UDPLag
+366,461 UDP-Lag; 439 WebDDoS
+3,705
+03-11 CSV
+Attack flows by label
+Benign flows
+LDAP
+1,905,191 LDAP; 202,919 NetBIOS
+5,124
+MSSQL
+5,763,061 MSSQL; 9,931 LDAP
+2,794
+NetBIOS
+3,454,578
+1,321
+Portmap
+186,960
+4,734
+Syn
+4,284,751
+35,790
+UDP
+3,754,680 UDP; 24,392 MSSQL
+3,134
+UDPLag
+606,749 SYN; 112,475 UDP; 1,873 UDP-Lag
+4,068
+The previously calculated sum of the listed file-level counts is approximately 70,427,637 flows (50,063,112 for the 01-12 list and 20,364,525 for the 03-11 list). This is a sum of the reported counts, not an independently verified archive-wide total. Some CSV files contain more than one attack label, so the filename alone should not be used to assign every row to one attack class.
+Why CIC-DDoS2019 is suitable for this project
+Source and destination IP addresses can be used as graph nodes and directed communication links.
+Timestamps allow flow records to be grouped into successive, non-overlapping time windows.
+Packet and byte statistics can be aggregated as edge weights or graph attributes.
+Labels support supervised benign-versus-attack classification and, where appropriate, attack-category analysis.
+2. NF-CSE-CIC-IDS2018-v3 Dataset
+Role: Secondary dataset for additional evaluation. This network-flow dataset contains 20,115,529 flows and 55 columns/features according to the dataset summary previously examined. It includes benign traffic, DDoS traffic and other intrusion categories.
+Traffic category
+Number of flows
+Benign
+17,514,626
+DDoS – HOIC
+1,032,311
+DDoS – LOIC-HTTP
+288,589
+DDoS – LOIC-UDP
+3,450
+FTP-BruteForce
+386,720
+SSH-Bruteforce
+188,474
+Bot
+207,703
+Infilteration
+188,152
+DoS – SlowHTTPTest
+105,550
+DoS – Hulk
+100,076
+DoS – GoldenEye
+61,300
+DoS – Slowloris
+36,040
+Brute Force – Web
+1,618
+Brute Force – XSS
+480
+SQL Injection
+440
+The DDoS-related categories listed above total 1,324,350 flows. The dataset summary reports 2,600,903 attack flows overall; the remaining attack records belong to non-DDoS categories.
+Important fields and project use
+Field
+Meaning
+FLOW_START_MILLISECONDS
+Flow start time
+FLOW_END_MILLISECONDS
+Flow end time
+IPV4_SRC_ADDR
+Source IPv4 address
+IPV4_DST_ADDR
+Destination IPv4 address
+IN_BYTES / OUT_BYTES
+Incoming and outgoing byte counts
+IN_PKTS / OUT_PKTS
+Incoming and outgoing packet counts
+Label
+Benign or attack indicator
+Attack
+Attack category
+The IP addresses and flow timestamps make this dataset a candidate for graph construction. It can be used for additional testing or cross-dataset evaluation after feature names, units, label mapping and preprocessing compatibility have been checked. Performance on this dataset should not be described as cross-dataset generalisation until that experiment has actually been performed.
+3. CIC-DDoS2019 Parquet Dataset
+Role: Optional tabular-data experiment. Format: Apache Parquet. The collection was reported to contain 17 Parquet files. The inspected file DNS-testing.parquet contained 6,703 rows and 78 columns.
+Property
+Inspected detail
+Inspected file
+DNS-testing.parquet
+Rows in inspected file
+6,703
+Columns/features
+78
+Sample size used for label check
+5,000 rows
+DrDoS_DNS records in sample
+3,669
+BENIGN records in sample
+1,331
+Source IP / destination IP / timestamp
+Not present in the inspected schema
+Parquet is a column-oriented storage format that supports efficient analytical processing. The inspected file can support tabular machine-learning experiments. However, because the inspected schema does not expose source IP, destination IP or timestamps, it cannot directly support the planned IP-based temporal communication graph pipeline. This conclusion applies to the inspected file/schema and should be revisited if other Parquet files have different columns.
+4. Overall Dataset Comparison
+Comparison item
+CIC-DDoS2019 CSV
+NF-CSE-CIC-IDS2018-v3
+CIC-DDoS2019 Parquet
+Purpose
+DDoS detection
+Network intrusion detection
+Tabular DDoS experiment
+Format
+CSV
+CSV
+Parquet
+Number of files
+18
+As downloaded; confirm file inventory
+17
+Flow/row count
+~70.43 million summed from reported file counts
+20,115,529 flows
+6,703 rows in inspected file
+Columns
+88 in inspected DrDoS_DNS file
+55
+78 in inspected DNS-testing file
+Benign and attack labels
+Yes
+Yes
+Yes
+Source IP
+Present in inspected file
+Present in inspected schema
+Not in inspected schema
+Destination IP
+Present in inspected file
+Present in inspected schema
+Not in inspected schema
+Timestamp
+Present in inspected file
+Flow start/end fields present
+Not in inspected schema
+Graph construction
+Suitable
+Potentially suitable after validation
+Not directly suitable
+Project role
+Primary dataset
+Secondary evaluation
+Optional tabular experiment
+5. Final Dataset Selection and Proposed Use
+CIC-DDoS2019 CSV is selected as the primary dataset because the inspected flow records provide the IP addresses, timestamps, traffic statistics and labels needed for time-window-based graph construction. NF-CSE-CIC-IDS2018-v3 is selected as a secondary dataset for additional evaluation after schema and label compatibility checks. The Parquet collection is optional and will be used only for separate tabular experiments unless another file is found to contain the required IP and timestamp fields.
+Proposed processing pipeline
+Inspect and standardise CSV schemas, data types, labels, IP addresses and timestamps.
+Clean invalid records and document missing-value handling.
+Divide the traffic records into non-overlapping time windows.
+Construct a directed, weighted communication graph for each window.
+Extract flow-level and graph-level traffic features (traffic fingerprints).
+Train and evaluate a classifier using leakage-safe, time- or capture-aware data splits.
+Measure sequential, OpenMP, MPI and hybrid execution time; add GPU acceleration where supported.
+Report detection metrics and HPC metrics separately, and display saved results in the dashboard.
+6. Verification Notes Before Final Experiments
+The flow counts in the CIC-DDoS2019 tables are reproduced from the earlier inspection notes and must be checked against the exact downloaded files. Do not present their sum as an official dataset-wide total without verification.
+The 5,000-row and 6,703-row figures are sample/file inspection values, not full-dataset totals.
+Some CIC-DDoS2019 CSVs contain multiple attack labels. Use each row’s actual label rather than inferring its class from the filename.
+Check whether all files have consistent column names, timestamp formats and units before combining them.
+For cross-dataset evaluation, align common features and label definitions. Do not assume that identically named columns always have identical meanings or units.
+Use time-, day- or capture-aware splits to reduce leakage between related flows and adjacent windows.

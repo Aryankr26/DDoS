@@ -1,0 +1,569 @@
+
+#### CELL 2 ####
+import os, sys, re, json, time, zipfile, gc, warnings, shutil
+from pathlib import Path
+from collections import Counter
+from contextlib import contextmanager
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+warnings.filterwarnings("ignore", category=FutureWarning)
+pd.set_option("display.width", 200); pd.set_option("display.max_columns", 50)
+print("pandas", pd.__version__, "| numpy", np.__version__)
+
+# ---- Google Drive (mounted once) ----
+IN_COLAB = "google.colab" in sys.modules
+if IN_COLAB and "DDOS_DIR_OVERRIDE" not in os.environ:
+    from google.colab import drive
+    drive.mount("/content/drive")
+
+FOLDER_ID = "1poOWImB_8OUhiMH9qpjt74fKNbkc-IEL"          # shared folder id
+DDOS_DIR  = Path(os.environ.get("DDOS_DIR_OVERRIDE",
+                 f"/content/drive/.shortcut-targets-by-id/{FOLDER_ID}/DDoS"))
+WORK      = Path(os.environ.get("WORK_OVERRIDE", "/content/ddos_work"))   # temporary Colab disk
+if not DDOS_DIR.exists():
+    raise FileNotFoundError(f"DDoS folder not found: {DDOS_DIR}\n"
+                            "Open the shared link and click 'Add shortcut to Drive', then rerun this cell.")
+print("DDoS folder:", DDOS_DIR)
+
+#### CELL 3 ####
+# ================================ CONFIGURATION (only these numbers need editing) ================================
+WINDOW_SEC        = 5          # window length in seconds (try 1 later for the sensitivity study)
+MIN_FLOWS         = 10         # windows with fewer flows are flagged as noisy (flagged, not deleted)
+ATTACK_RATIO_THR  = 0.5        # a window is DDoS if (DDoS flows / all flows) >= 0.5; fixed in advance, never tuned on test data
+SENSITIVITY_THRS  = [0.1, 0.3, 0.5, 0.7, 0.9]
+MAX_OTHER_RATIO   = 0.05       # external IDS2018 only: exclude windows where non-DDoS attack flows exceed this share
+CHUNK_ROWS        = 500_000    # rows held in RAM per read
+DROP_FAR_TIMESTAMPS = False    # count timestamp outliers, but do not discard them automatically
+
+# FIRST RUN = SMOKE TEST: only the first 300k rows of every file (a few minutes).
+# When everything looks right, set this to None for the full run.
+MAX_ROWS_PER_FILE = 300_000
+
+RUN_TAG = "fast" if MAX_ROWS_PER_FILE else "full"
+OUT     = WORK / "project" / f"processed_{RUN_TAG}"
+for sub in ["flows", "wsum", "reports"]:
+    (OUT / sub).mkdir(parents=True, exist_ok=True)
+print("Output folder:", OUT, "| mode:", RUN_TAG)
+
+#### CELL 5 ####
+CIC_ZIP = DDOS_DIR / "archive.zip"
+NF_ZIP  = next(iter(sorted(DDOS_DIR.glob("*NFV3DATA*.zip"))), None)
+assert CIC_ZIP.exists(), f"archive.zip not found in {DDOS_DIR}"
+print("CIC zip:", CIC_ZIP.name, "| NF zip:", NF_ZIP.name if NF_ZIP else None)
+
+def zip_manifest(zip_path):
+    rows = []
+    with zipfile.ZipFile(zip_path) as zf:
+        for info in zf.infolist():
+            if not info.is_dir():
+                rows.append({"member": info.filename,
+                             "uncompressed_MB": round(info.file_size / 1024**2, 2),
+                             "compressed_MB": round(info.compress_size / 1024**2, 2)})
+    return pd.DataFrame(rows)
+
+cic_manifest = zip_manifest(CIC_ZIP)
+display(cic_manifest)
+print("CIC total uncompressed:", round(cic_manifest.uncompressed_MB.sum() / 1024, 2), "GB")
+if NF_ZIP:
+    nf_manifest = zip_manifest(NF_ZIP)
+    display(nf_manifest)
+    print("NF total uncompressed:", round(nf_manifest.uncompressed_MB.sum() / 1024, 2), "GB")
+
+CIC_MEMBERS = sorted(cic_manifest.member[cic_manifest.member.str.lower().str.endswith(".csv")])
+EXTRACT_ROOT = WORK / "extracted"
+
+@contextmanager
+def open_cic(member):
+    # yields a path if an extracted copy exists, otherwise a file handle streamed from the ZIP
+    p = EXTRACT_ROOT / "archive" / member
+    if p.exists():
+        yield str(p)
+    else:
+        with zipfile.ZipFile(CIC_ZIP) as zf, zf.open(member) as fh:
+            yield fh
+
+DAY_ROLE = {"01-12": "train", "03-11": "test"}      # official training day / testing day (folder names are DD-MM)
+def day_of(member): return member.split("/")[0]
+print("\nDay roles:", DAY_ROLE)
+
+#### CELL 7 ####
+# ---------- accepted column names (matching ignores case and surrounding spaces) ----------
+SCHEMAS = {
+ "cic": dict(
+    required = {"src": ["Source IP","Src IP"], "dst": ["Destination IP","Dst IP"], "ts": ["Timestamp"], "label": ["Label"]},
+    core = {"sport": ["Source Port","Src Port"], "dport": ["Destination Port","Dst Port"], "proto": ["Protocol"],
+            "dur": ["Flow Duration"], "fpk": ["Total Fwd Packets","Tot Fwd Pkts"], "bpk": ["Total Backward Packets","Tot Bwd Pkts"],
+            "fby": ["Total Length of Fwd Packets","TotLen Fwd Pkts"], "bby": ["Total Length of Bwd Packets","TotLen Bwd Pkts"]},
+    extra = {"fpl_mean": ["Fwd Packet Length Mean"], "bpl_mean": ["Bwd Packet Length Mean"], "pl_mean": ["Packet Length Mean"],
+             "pl_std": ["Packet Length Std"], "iat_mean": ["Flow IAT Mean"], "bps": ["Flow Bytes/s"], "pps": ["Flow Packets/s"],
+             "fin": ["FIN Flag Count"], "syn": ["SYN Flag Count"], "rst": ["RST Flag Count"],
+             "psh": ["PSH Flag Count"], "ack": ["ACK Flag Count"], "urg": ["URG Flag Count"]},
+    ts_kind="iso", dur_div=1e6),                       # Flow Duration is in microseconds
+ "nf": dict(
+    required = {"src": ["IPV4_SRC_ADDR"], "dst": ["IPV4_DST_ADDR"], "ts": ["FLOW_START_MILLISECONDS"], "label": ["Attack"]},
+    core = {"sport": ["L4_SRC_PORT"], "dport": ["L4_DST_PORT"], "proto": ["PROTOCOL"],
+            "dur": ["FLOW_DURATION_MILLISECONDS"], "fpk": ["IN_PKTS"], "bpk": ["OUT_PKTS"], "fby": ["IN_BYTES"], "bby": ["OUT_BYTES"]},
+    extra = {},
+    ts_kind="ms", dur_div=1e3),                        # epoch milliseconds / duration in milliseconds
+}
+CORE_NUM = ["sport","dport","proto","dur","fpk","bpk","fby","bby"]
+
+def _norm(c): return str(c).strip().lower()
+
+def wanted_columns(schema):
+    names = set()
+    for grp in ("required", "core", "extra"):
+        for cands in schema[grp].values():
+            names.update(_norm(c) for c in cands)
+    return names
+
+def resolve_columns(schema, header):
+    # maps common names to the real header names; returns (mapping, missing_required_names)
+    lookup = {_norm(c): c for c in header}
+    cmap, missing = {}, []
+    for grp in ("required", "core", "extra"):
+        for key, cands in schema[grp].items():
+            hit = next((lookup[_norm(c)] for c in cands if _norm(c) in lookup), None)
+            if hit is not None: cmap[key] = hit
+            elif grp == "required": missing.append(key)
+    return cmap, missing
+
+# ---------- IPv4 text -> uint32 (stateless, so it parallelises later) ----------
+def ip_to_u32(s):
+    parts = s.astype(str).str.strip().str.split(".", expand=True)
+    if parts.shape[1] < 4:
+        return pd.Series(np.nan, index=s.index)
+    p = parts.iloc[:, :4].apply(pd.to_numeric, errors="coerce")
+    ok = p.notna().all(axis=1) & (p.max(axis=1) <= 255) & (p.min(axis=1) >= 0)
+    if parts.shape[1] > 4:                                   # more than 4 dot-parts is not an IPv4
+        ok &= parts.iloc[:, 4:].isna().all(axis=1)
+    return (p[0]*16777216 + p[1]*65536 + p[2]*256 + p[3]).where(ok)
+
+def u32_to_ip(v):
+    v = int(v); return f"{v>>24 & 255}.{v>>16 & 255}.{v>>8 & 255}.{v & 255}"
+
+# ---------- label encoding ----------
+ATYPES = {"BENIGN": 0}            # exact attack name -> small integer (global; saved to JSON)
+
+def encode_labels(raw, kind):
+    s = raw.astype(str).str.strip()
+    low = s.str.lower()
+    if kind == "cic":                                   # every non-benign class in CIC-DDoS2019 is a DDoS family
+        code = np.where(low.eq("benign"), 0, 1).astype(np.int8)
+    else:                                               # NF-v3: Benign / DDoS* / any other attack
+        code = np.where(low.eq("benign"), 0, np.where(low.str.contains("ddos"), 1, 2)).astype(np.int8)
+    s = s.where(code != 0, "BENIGN")
+    for u in s.unique(): ATYPES.setdefault(u, len(ATYPES))
+    return code, s.map(ATYPES).astype(np.uint8)
+
+# ---------- clean one chunk of raw rows ----------
+def clean_chunk(raw, schema, cmap, stats):
+    n0 = len(raw)
+    lab_txt = raw[cmap["label"]].astype(str).str.strip()
+    hdr = lab_txt.str.lower().eq(_norm(cmap["label"]))           # header line repeated inside the data
+    if hdr.any():
+        stats["repeated_header_rows"] += int(hdr.sum())
+        raw = raw.loc[~hdr]
+        lab_txt = lab_txt.loc[~hdr]
+
+    # Missing labels must not be encoded as DDoS/other attacks.
+    missing_label = lab_txt.str.lower().isin(["", "nan", "none", "null"])
+    stats["missing_label_rows"] += int(missing_label.sum())
+    raw = raw.loc[~missing_label]
+    d = pd.DataFrame(index=raw.index)
+    # time -> seconds since epoch (naive clock, same rule for both datasets).
+    # IMPORTANT: explicit ISO format. Never use dayfirst=True on ISO strings: it swaps month and day silently.
+    if schema["ts_kind"] == "iso":
+        t = pd.to_datetime(raw[cmap["ts"]], format="ISO8601", errors="coerce")
+        d["ts"] = (t - pd.Timestamp("1970-01-01")).dt.total_seconds()
+    else:
+        d["ts"] = pd.to_numeric(raw[cmap["ts"]], errors="coerce") / 1000.0
+    d["src"] = ip_to_u32(raw[cmap["src"]]); d["dst"] = ip_to_u32(raw[cmap["dst"]])
+    stats["bad_ip_rows"]   += int((d.src.isna() | d.dst.isna()).sum())
+    stats["bad_time_rows"] += int(d.ts.isna().sum())
+    for k in CORE_NUM:
+        d[k] = pd.to_numeric(raw[cmap[k]], errors="coerce") if k in cmap else np.nan
+    d["label"], d["atype"] = encode_labels(raw[cmap["label"]], "cic" if schema is SCHEMAS["cic"] else "nf")
+    for k in schema["extra"]:
+        if k in cmap:
+            x = pd.to_numeric(raw[cmap[k]], errors="coerce")
+            stats["inf_replaced"] += int(np.isinf(x).sum())
+            d[k] = x.replace([np.inf, -np.inf], np.nan)
+    d = d[d.ts.notna() & d.src.notna() & d.dst.notna()]
+    for k in ["sport", "dport", "proto"]: d[k] = d[k].fillna(0)
+    for k in ["dur", "fpk", "bpk", "fby", "bby"]:
+        neg = int((d[k] < 0).sum()); stats["negative_values_clipped"] += neg
+        d[k] = d[k].fillna(0).clip(lower=0)
+    d["dur"] = d["dur"] / schema["dur_div"]                       # -> seconds
+    stats["rows_read"] += n0
+    return d
+
+# ---------- shrink dtypes right away to save RAM on the very large files ----------
+INT_COLS = {"src":"uint32","dst":"uint32","sport":"uint16","dport":"uint16","proto":"uint8","label":"int8","atype":"uint8"}
+def compact(d):
+    d = d.copy()
+    d["sport"] = d["sport"].clip(0, 65535); d["dport"] = d["dport"].clip(0, 65535); d["proto"] = d["proto"].clip(0, 255)
+    for c, t in INT_COLS.items(): d[c] = d[c].astype(t)
+    for c in d.columns:
+        if c not in INT_COLS and c != "ts": d[c] = d[c].astype("float32")      # all other numeric columns -> float32
+    return d
+print("helper functions ready")
+
+#### CELL 9 ####
+rows = []
+for m in CIC_MEMBERS:
+    sch = SCHEMAS["cic"]
+    with open_cic(m) as fh:
+        header = pd.read_csv(fh, nrows=0, encoding="utf-8-sig").columns
+    cmap, missing = resolve_columns(sch, header)
+    if missing:
+        raise ValueError(f"Required columns missing in {m}: {missing}. Header: {list(header)[:30]}")
+    want = {_norm(cmap["label"]), _norm(cmap["ts"])}
+    with open_cic(m) as fh:
+        s = pd.read_csv(fh, nrows=20000, usecols=lambda c: _norm(c) in want, low_memory=False, encoding="utf-8-sig")
+    s.columns = [str(c).strip() for c in s.columns]
+    s = s[s["Label"].astype(str).str.strip().str.lower() != "label"]            # drop a repeated header line, if any
+    rows.append({"member": m, "n_columns": len(header), "labels_in_first_20k": s["Label"].astype(str).str.strip().value_counts().to_dict(),
+                 "first_timestamp": str(s["Timestamp"].iloc[0])})
+check = pd.DataFrame(rows)
+display(check)
+print("All required columns are present in all", len(CIC_MEMBERS), "files.")
+
+#### CELL 10 ####
+# Timestamp pitfall demo (why the notebook never uses dayfirst=True on ISO strings)
+demo_ts = pd.Series(["2018-12-01 10:51:39.813448", "2018-11-03 10:09:00.565557"])
+print("raw text                 :", demo_ts.tolist())
+print("dayfirst=True  (WRONG)   :", [str(x.date()) for x in pd.to_datetime(demo_ts, dayfirst=True)])
+print("format='ISO8601' (RIGHT) :", [str(x.date()) for x in pd.to_datetime(demo_ts, format="ISO8601")])
+
+#### CELL 12 ####
+def read_head(member, nrows=2000):
+    sch = SCHEMAS["cic"]
+    with open_cic(member) as fh:
+        hdr = pd.read_csv(fh, nrows=0, encoding="utf-8-sig").columns
+    cmap, missing = resolve_columns(sch, hdr)
+    assert not missing, f"missing {missing}"
+    want = wanted_columns(sch)
+    with open_cic(member) as fh:
+        raw = pd.read_csv(fh, nrows=nrows, usecols=lambda c: _norm(c) in want, low_memory=False, encoding="utf-8-sig")
+    st = Counter()
+    return clean_chunk(raw, sch, cmap, st), st
+
+demo, st = read_head(CIC_MEMBERS[0])
+print(CIC_MEMBERS[0]); print("cleaning counters:", dict(st))
+demo["src_ip"] = demo.src.map(u32_to_ip); demo["dst_ip"] = demo.dst.map(u32_to_ip)
+display(demo[["ts","src_ip","dst_ip","sport","dport","proto","dur","fpk","bpk","fby","bby","label","atype"]].head(8))
+print("attack-type codes so far:", ATYPES)
+
+#### CELL 14 ####
+def group_flows_into_windows_pure(timestamps, window_sec):
+    # Pure Python: put every flow into the bucket of its window. Returns {window_id: [flow indices]}.
+    windows = {}
+    for i, t in enumerate(timestamps):
+        w = int(t // window_sec)                 # t // 5 equals floor(t / 5) for t >= 0
+        if w not in windows:
+            windows[w] = []
+        windows[w].append(i)
+    return windows
+
+# a tiny example with 12 flows
+toy_ts = [100.2, 101.9, 104.99, 105.0, 105.01, 107.5, 109.999, 110.0, 111.0, 119.9, 120.0, 131.0]
+toy = group_flows_into_windows_pure(toy_ts, 5)
+for w in sorted(toy):
+    print(f"window {w}  [{w*5} s, {w*5+5} s)  ->  flows {toy[w]}   times {[toy_ts[i] for i in toy[w]]}")
+# Note the boundary rule: 104.99 -> window 20 (100-105) but 105.0 -> window 21 (105-110): left-closed, right-open.
+
+#### CELL 16 ####
+def assign_windows(ts, window_sec):
+    # window_id of every flow (vectorised floor)
+    return np.floor(np.asarray(ts, dtype=np.float64) / window_sec).astype(np.int64)
+
+def group_by_window(wid, label):
+    # Hand-written group-by: per window -> n_flows, n_ddos (label==1), n_other (label==2)
+    wid = np.asarray(wid); label = np.asarray(label)
+    order = np.argsort(wid, kind="stable")              # 1. sort by window_id
+    w, lab = wid[order], label[order]
+    cut = np.flatnonzero(np.diff(w)) + 1                # 2. a new window starts where window_id changes
+    starts = np.r_[0, cut]; ends = np.r_[cut, len(w)]
+    return pd.DataFrame({
+        "window_id": w[starts],
+        "n_flows":   ends - starts,
+        "n_ddos":    np.add.reduceat((lab == 1).astype(np.int64), starts),   # 3. per-bucket sums
+        "n_other":   np.add.reduceat((lab == 2).astype(np.int64), starts),
+    })
+
+# ---- verification: pure Python and NumPy must give exactly the same answer ----
+t_demo = demo.ts.to_numpy()
+pure = group_flows_into_windows_pure(t_demo.tolist(), WINDOW_SEC)
+fast = group_by_window(assign_windows(t_demo, WINDOW_SEC), demo.label.to_numpy())
+assert set(pure) == set(fast.window_id), "window ids differ"
+assert all(len(pure[w]) == n for w, n in zip(fast.window_id, fast.n_flows)), "flow counts differ"
+print(f"OK: pure Python and NumPy both produced {len(fast)} windows with identical flow counts")
+display(fast.head())
+
+#### CELL 18 ####
+DEDUP_COLS = ["ts","src","dst","sport","dport","proto","dur","fpk","bpk","fby","bby","label","atype"]
+
+def topk_ip(series, k=3):
+    vc = series.value_counts().head(k)
+    return {u32_to_ip(i): int(c) for i, c in vc.items()}
+
+def process_file(kind, source_cm, tag, file_id, max_rows=None):
+    # kind: 'cic' or 'nf'. source_cm: callable returning a context manager that yields a path or file handle.
+    schema = SCHEMAS[kind]; t_start = time.time()
+    flows_p, wsum_p, rep_p = OUT/"flows"/f"{tag}.parquet", OUT/"wsum"/f"{tag}.parquet", OUT/"reports"/f"{tag}.json"
+    if flows_p.exists() and wsum_p.exists() and rep_p.exists():          # resumable: skip only files processed with the current cleaning rules
+        cached_rep = json.loads(rep_p.read_text())
+        if "missing_label_rows" in cached_rep:
+            return cached_rep, "cached"
+    stats = Counter(); parts = []
+    with source_cm() as fh:
+        hdr = pd.read_csv(fh, nrows=0, encoding="utf-8-sig").columns
+    cmap, missing = resolve_columns(schema, hdr)
+    if missing:
+        raise ValueError(f"{tag}: required columns missing {missing}. Header was: {list(hdr)[:40]}")
+    want = wanted_columns(schema)
+    with source_cm() as fh:
+        reader = pd.read_csv(fh, chunksize=CHUNK_ROWS, nrows=max_rows, usecols=lambda c: _norm(c) in want,
+                             low_memory=False, encoding="utf-8-sig")
+        for raw in reader:
+            parts.append(compact(clean_chunk(raw, schema, cmap, stats))); del raw
+    if not parts:
+        raise ValueError(f"{tag}: no rows were read from the input file.")
+    df = pd.concat(parts, ignore_index=True); del parts; gc.collect()
+    if df.empty:
+        raise ValueError(f"{tag}: no valid rows remain after cleaning (check timestamps, IPs and labels).")
+    # corrupt timestamps (far from the rest of the file)
+    if len(df):
+        far = (df.ts - df.ts.median()).abs() > 86400
+        stats["far_timestamp_rows"] = int(far.sum())
+        if DROP_FAR_TIMESTAMPS and far.any(): df = df[~far]
+    # exact duplicates only
+    before = len(df); df = df.drop_duplicates(subset=DEDUP_COLS); stats["exact_duplicates_removed"] = before - len(df)
+    df = df.sort_values("ts", kind="stable").reset_index(drop=True)             # time order
+    df["wid"] = assign_windows(df.ts.to_numpy(), WINDOW_SEC).astype(np.int32)    # <<< window id
+    df["file_id"] = np.int8(file_id)
+    ws = group_by_window(df.wid.to_numpy(), df.label.to_numpy()); ws["file_id"] = np.int8(file_id)
+    atk = df[df.label == 1]
+    inv = {v: k for k, v in ATYPES.items()}
+    label_counts = {inv[int(k)]: int(v) for k, v in df.atype.value_counts().items()}
+    rep = dict(tag=tag, rows_read=int(stats["rows_read"]), rows_kept=int(len(df)),
+               **{k: int(v) for k, v in stats.items() if k != "rows_read"},
+               benign_flows=int((df.label == 0).sum()), ddos_flows=int((df.label == 1).sum()), other_attack_flows=int((df.label == 2).sum()),
+               label_counts=label_counts, n_windows=int(len(ws)),
+               t_min=str(pd.to_datetime(df.ts.min(), unit="s")), t_max=str(pd.to_datetime(df.ts.max(), unit="s")),
+               attack_distinct_src=int(atk.src.nunique()), attack_distinct_dst=int(atk.dst.nunique()),
+               attack_top_src=topk_ip(atk.src), attack_top_dst=topk_ip(atk.dst),
+               benign_distinct_src=int(df.loc[df.label == 0, "src"].nunique()), benign_distinct_dst=int(df.loc[df.label == 0, "dst"].nunique()),
+               seconds=round(time.time() - t_start, 1))
+    df.to_parquet(flows_p, index=False); ws.to_parquet(wsum_p, index=False); rep_p.write_text(json.dumps(rep, indent=1))
+    del df; gc.collect()
+    return rep, "done"
+print("process_file ready")
+
+#### CELL 20 ####
+m0 = CIC_MEMBERS[0]
+rep, status = process_file("cic", lambda: open_cic(m0), f"{day_of(m0)}__{Path(m0).stem}", file_id=0, max_rows=MAX_ROWS_PER_FILE)
+print(status); print(json.dumps(rep, indent=1))
+
+#### CELL 22 ####
+reports = []
+for fid, m in enumerate(CIC_MEMBERS):
+    day = day_of(m)
+    tag = f"{day}__{Path(m).stem}"
+    rep, status = process_file("cic", (lambda m=m: open_cic(m)), tag, file_id=fid, max_rows=MAX_ROWS_PER_FILE)
+    rep["day"] = day; rep["file_id"] = fid; rep["member"] = m
+    reports.append(rep)
+    print(f"[{fid+1:2d}/{len(CIC_MEMBERS)}] {status:6s} {m:26s} kept {rep['rows_kept']:>10,}  windows {rep['n_windows']:>6,}  ({rep['seconds']}s)")
+    gc.collect()
+json.dump({"ATYPES": ATYPES}, open(OUT/"reports"/"atypes.json", "w"), indent=1)
+rep_df = pd.DataFrame(reports)
+
+#### CELL 24 ####
+cols = ["member","rows_read","rows_kept","repeated_header_rows","missing_label_rows","bad_ip_rows","bad_time_rows","far_timestamp_rows",
+        "exact_duplicates_removed","negative_values_clipped","inf_replaced","benign_flows","ddos_flows","n_windows"]
+cols = [c for c in cols if c in rep_df.columns]
+display(rep_df[cols].fillna(0))
+rep_df[cols].fillna(0).to_csv(OUT/"reports"/"cleaning_report_cic.csv", index=False)
+print("TOTAL rows kept:", f"{int(rep_df.rows_kept.sum()):,}",
+      "| benign:", f"{int(rep_df.benign_flows.sum()):,}", "| DDoS:", f"{int(rep_df.ddos_flows.sum()):,}",
+      f"| benign share = {rep_df.benign_flows.sum()/rep_df.rows_kept.sum():.3%}")
+
+#### CELL 25 ####
+def _nn(x): return re.sub(r"[^a-z0-9]", "", str(x).lower()).replace("drdos", "")
+
+rows = []
+for r in reports:
+    attacks = {k: v for k, v in r["label_counts"].items() if k != "BENIGN"}
+    dom = max(attacks, key=attacks.get) if attacks else "(none)"
+    stem = Path(r["member"]).stem
+    d, mth = (int(x) for x in r["day"].split("-"))                       # folder name is DD-MM
+    date = pd.Timestamp(r["t_min"]).date()
+    rows.append({"member": r["member"], "dominant_attack_label": dom,
+                 "filename_matches_label": (_nn(stem) in _nn(dom)) or (_nn(dom) in _nn(stem)),
+                 "labels_in_file": r["label_counts"],
+                 "first_timestamp_date": str(date), "date_matches_folder_name": (date.day == d and date.month == mth)})
+val = pd.DataFrame(rows)
+display(val)
+print("Files whose NAME does not match their LABEL:", int((~val.filename_matches_label).sum()), "of", len(val),
+      "-> the Label column is used, never the file name")
+bad_dates = val[~val.date_matches_folder_name]
+print("Files whose timestamp date does not match the folder name:", len(bad_dates))
+if len(bad_dates): display(bad_dates[["member", "first_timestamp_date"]])
+val.to_csv(OUT/"reports"/"label_and_date_validation_cic.csv", index=False)
+
+#### CELL 27 ####
+def build_window_table(sum_df):
+    g = sum_df.groupby("window_id", as_index=False).agg(
+        n_flows=("n_flows","sum"), n_ddos=("n_ddos","sum"), n_other=("n_other","sum"), n_files=("file_id","nunique"))
+    g["attack_ratio"] = g.n_ddos / g.n_flows
+    g["other_ratio"]  = g.n_other / g.n_flows
+    g["win_start"]    = g.window_id.astype(np.int64) * WINDOW_SEC
+    g["win_start_dt"] = pd.to_datetime(g.win_start, unit="s")
+    g["valid"] = (g.n_flows >= MIN_FLOWS) & (g.other_ratio <= MAX_OTHER_RATIO)
+    g["label"] = (g.attack_ratio >= ATTACK_RATIO_THR).astype(np.int8)
+    for t in SENSITIVITY_THRS: g[f"label_{int(t*100)}"] = (g.attack_ratio >= t).astype(np.int8)
+    return g.sort_values("window_id").reset_index(drop=True)
+
+wsums = {}
+for p in sorted((OUT/"wsum").glob("*.parquet")):
+    day = p.stem.split("__")[0]
+    wsums.setdefault(day, []).append(pd.read_parquet(p))
+WINDOWS = {}
+for day, parts in wsums.items():
+    if day not in DAY_ROLE: continue
+    WINDOWS[day] = build_window_table(pd.concat(parts))
+    WINDOWS[day].to_parquet(OUT / f"windows_cic_{day}_{DAY_ROLE[day]}.parquet", index=False)
+    w = WINDOWS[day]
+    print(f"day {day} ({DAY_ROLE[day]}): {len(w):,} windows | valid {int(w.valid.sum()):,} | "
+          f"DDoS {int(((w.label==1)&w.valid).sum()):,} | benign {int(((w.label==0)&w.valid).sum()):,} | multi-file windows {int((w.n_files>1).sum())}")
+
+#### CELL 29 ####
+rows = []
+for day, w in WINDOWS.items():
+    v = w[w.valid]
+    span = (w.win_start.max() - w.win_start.min()) / 3600
+    rows.append(dict(day=day, role=DAY_ROLE[day], windows=len(w), valid=len(v), hours_spanned=round(span, 2),
+                     pct_of_possible_windows_present=round(100*len(w)/max(1,(w.window_id.max()-w.window_id.min()+1)), 1),
+                     median_flows=int(v.n_flows.median()), p95_flows=int(v.n_flows.quantile(.95)), max_flows=int(v.n_flows.max()),
+                     benign_windows=int((v.label==0).sum()), ddos_windows=int((v.label==1).sum()),
+                     benign_pure=int((v.attack_ratio==0).sum()), mixed=int(((v.attack_ratio>0)&(v.attack_ratio<1)).sum())))
+display(pd.DataFrame(rows))
+
+print("\nThreshold sensitivity (valid windows, number labelled DDoS):")
+sens = pd.DataFrame({f"thr_{int(t*100)}%": {d: int(w[w.valid][f'label_{int(t*100)}'].sum()) for d, w in WINDOWS.items()} for t in SENSITIVITY_THRS})
+display(sens)
+
+#### CELL 30 ####
+fig, axes = plt.subplots(len(WINDOWS), 1, figsize=(11, 3.6*len(WINDOWS)), squeeze=False)
+for ax, (day, w) in zip(axes[:, 0], WINDOWS.items()):
+    v = w[w.valid]
+    for lab, col, name in [(0, "tab:blue", "benign window"), (1, "tab:red", "DDoS window")]:
+        s = v[v.label == lab]
+        ax.scatter(s.win_start_dt, s.n_flows, s=6, c=col, label=f"{name} ({len(s):,})", alpha=.7)
+    ax.set_yscale("log"); ax.set_ylabel("flows per 5-s window (log)"); ax.set_title(f"Day {day} ({DAY_ROLE[day]})"); ax.legend(markerscale=3)
+plt.tight_layout(); plt.savefig(OUT/"window_timeline_cic.png", dpi=130); plt.show()
+
+#### CELL 32 ####
+prof = pd.DataFrame([{k: r[k] for k in ["member","benign_flows","ddos_flows","attack_distinct_src","attack_distinct_dst",
+                                         "attack_top_src","attack_top_dst","benign_distinct_src","benign_distinct_dst"]} for r in reports])
+display(prof)
+prof.to_csv(OUT/"reports"/"attack_topology_cic.csv", index=False)
+
+#### CELL 34 ####
+NF_MEMBER = None
+if NF_ZIP is not None:
+    with zipfile.ZipFile(NF_ZIP) as zf:
+        for n in zf.namelist(): print(n)
+        NF_MEMBER = next(n for n in zf.namelist() if n.endswith("NF-CICIDS2018-v3.csv"))
+        feat = [n for n in zf.namelist() if n.endswith("NetFlow_v3_Features.csv")]
+        if feat: print("\n--- NetFlow_v3_Features.csv ---\n", zf.read(feat[0]).decode("utf-8", "ignore")[:1500])
+
+def find_nf_csv():
+    hits = list(EXTRACT_ROOT.rglob("NF-CICIDS2018-v3.csv")) if EXTRACT_ROOT.exists() else []
+    return hits[0] if hits else None
+
+@contextmanager
+def open_nf():
+    p = find_nf_csv()
+    if p is not None: yield str(p)
+    else:
+        with zipfile.ZipFile(NF_ZIP) as zf, zf.open(NF_MEMBER) as fh: yield fh
+
+nf_missing = ["file"]
+if NF_ZIP is not None:
+    with open_nf() as fh:
+        nf_head = pd.read_csv(fh, nrows=5)
+    print("\nNF columns:", list(nf_head.columns)); display(nf_head)
+    nf_map, nf_missing = resolve_columns(SCHEMAS["nf"], nf_head.columns)
+    print("\nmapped:", nf_map); print("MISSING required columns:", nf_missing)
+
+#### CELL 35 ####
+if NF_ZIP is None or nf_missing:
+    print("Required NF columns not found, so Part B is skipped. Send the 'NF columns' output above.")
+    WINDOWS_NF = None
+else:
+    rep_nf, status = process_file("nf", open_nf, "ids2018__NF-CICIDS2018-v3", file_id=100, max_rows=MAX_ROWS_PER_FILE)
+    print(status); print(json.dumps({k: v for k, v in rep_nf.items() if not k.startswith("attack_top")}, indent=1))
+    ws = pd.read_parquet(OUT/"wsum"/"ids2018__NF-CICIDS2018-v3.parquet")
+    WINDOWS_NF = build_window_table(ws)
+    WINDOWS_NF.to_parquet(OUT/"windows_ids2018_external.parquet", index=False)
+    v = WINDOWS_NF[WINDOWS_NF.valid]
+    print(f"\nIDS2018 external: {len(WINDOWS_NF):,} windows | valid (>= {MIN_FLOWS} flows, other-attack share <= {MAX_OTHER_RATIO:.0%}) {len(v):,} | "
+          f"DDoS {int((v.label==1).sum()):,} | benign {int((v.label==0).sum()):,}")
+    print("attack top sources:", rep_nf["attack_top_src"], "\nattack top destinations:", rep_nf["attack_top_dst"],
+          "| distinct attack sources:", rep_nf["attack_distinct_src"])
+
+#### CELL 38 ####
+SAVE_FLOWS_TO_DRIVE = False          # set True if there is enough space in Drive
+DRIVE_OUT = Path(os.environ.get("DRIVE_OUT_OVERRIDE", "/content/drive/MyDrive/DDoS_project_outputs_final")) / f"processed_{RUN_TAG}"
+DRIVE_OUT.mkdir(parents=True, exist_ok=True)
+for p in list(OUT.glob("*.parquet")) + list(OUT.glob("*.png")): shutil.copy2(p, DRIVE_OUT / p.name)
+shutil.copytree(OUT/"reports", DRIVE_OUT/"reports", dirs_exist_ok=True)
+shutil.copytree(OUT/"wsum", DRIVE_OUT/"wsum", dirs_exist_ok=True)
+if SAVE_FLOWS_TO_DRIVE: shutil.copytree(OUT/"flows", DRIVE_OUT/"flows", dirs_exist_ok=True)
+print("saved to:", DRIVE_OUT); print(sorted(os.listdir(DRIVE_OUT)))
+
+#### CELL 40 ####
+import pandas as pd
+from pathlib import Path
+
+OUT = Path(
+    "/content/drive/MyDrive/DDoS_project_outputs/processed_fast"
+)
+
+files = [
+    OUT / "windows_cic_01-12_train.parquet",
+    OUT / "windows_cic_03-11_test.parquet",
+    OUT / "windows_ids2018_external.parquet"
+]
+
+total_windows = 0
+total_valid = 0
+
+for file in files:
+    if not file.exists():
+        print("Missing:", file.name)
+        continue
+
+    df = pd.read_parquet(file)
+
+    n = len(df)
+    valid = int(df["valid"].sum())
+
+    total_windows += n
+    total_valid += valid
+
+    print(f"\n{file.name}")
+    print("Total windows:", n)
+    print("Valid windows:", valid)
+    print("Invalid windows:", n - valid)
+
+print("\n==============================")
+print("TOTAL WINDOWS:", total_windows)
+print("TOTAL VALID WINDOWS:", total_valid)
+print("TOTAL INVALID WINDOWS:", total_windows-total_valid)
+
+#### CELL 41 ####

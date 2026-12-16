@@ -1,0 +1,472 @@
+{
+  "audit_metadata": {
+    "audit_date": "2026-12-16",
+    "audit_type": "read_only_evidence_based",
+    "repository": "https://github.com/Aryankr26/DDoS.git",
+    "branch": "main",
+    "commit": "c2073ca",
+    "tracked_files": 321,
+    "working_tree_clean": true,
+    "project_title": "Design and Performance Evaluation of a Hybrid MPI-OpenMP-GPU Framework for Graph-Based DDoS Detection and Network Traffic Analysis",
+    "requirement_sources": [
+      "PROJECT_SYNOPSIS_DDOS_FINAL (1).docx (recovered byte-exact from commit d9d3b0c)",
+      "DDoS_Project_Dataset_Description_Simple (1).docx",
+      "Hybrid MPI-OpenMP-GPU Graph-Based DDoS Detection (1).pptx (9 slides)"
+    ],
+    "no_mutations_performed": true
+  },
+
+  "overall_verdict": {
+    "score_as_hpc_feature_engineering_stage": 8.5,
+    "score_against_synopsis_as_written": 3.0,
+    "score_after_full_remediation": 8.0,
+    "primary_finding": "The engineering is better than the deliverable. The project redefined its own scope to 'HPC feature extraction with ML handover'. Three synopsis-mandated deliverables are absent and one is externally blocked.",
+    "strongest_asset": "Four-layer validation: C++ unit tests, independent NetworkX reference at 5.68e-14, full-data parity at 0.0 across 62,300 rows, and cluster portability parity at 0.0 across four modes.",
+    "highest_risk": "Two incompatible pipelines coexist (legacy 19-column with all ML and GPU results; current 41-column with all HPC validation) and no single document states they are incomparable.",
+    "submittable_as_is": false,
+    "submittable_after_phases_0_to_3": true
+  },
+
+  "scope_divergence": {
+    "detected": true,
+    "declared_by_project": true,
+    "declaration_evidence": [
+      "HPC_FINAL_HANDOVER_V2/README.md: stage is 'CPU-Based HPC Graph Construction, Parallel Feature Extraction, Validation & ML Handover'",
+      "05_VALIDATION_REPORTS/final_task_status.json: ml_dl_model_training = NOT_REQUIRED_FOR_CURRENT_SCOPE",
+      "06_DOCUMENTATION/FINAL_HPC_REPORT.md section 1: ML/DL training assigned to ML/DL team, outside scope of this stage"
+    ],
+    "consequence": "All downstream gaps (dashboard, GPU-MLP, 30-feature ML metrics) follow from this single scoping decision."
+  },
+
+  "dataset": {
+    "primary": "CIC-DDoS2019",
+    "external": "NF-CSE-CIC-IDS2018-v3",
+    "flow_files_audited": 19,
+    "cleaned_flow_rows": 89431605,
+    "flow_bytes_scanned": 1231189827,
+    "integrity_checks_passed": 44,
+    "integrity_checks_failed": 0,
+    "valid_windows_total": 62300,
+    "splits": {
+      "train": {
+        "capture": "01-12",
+        "capture_id": "CIC-DDoS2019-2018-12-01",
+        "files": 11,
+        "cleaned_flows": 50063112,
+        "windows": 5482,
+        "valid_windows": 3176,
+        "invalid_windows": 2306,
+        "benign_windows": 896,
+        "ddos_windows": 2280,
+        "ddos_share_pct": 71.79,
+        "eligible_flows": 50053230
+      },
+      "test": {
+        "capture": "03-11",
+        "capture_id": "CIC-DDoS2019-2018-11-03",
+        "files": 7,
+        "cleaned_flows": 19881726,
+        "duplicates_removed": 482799,
+        "windows": 4873,
+        "valid_windows": 1780,
+        "invalid_windows": 3093,
+        "benign_windows": 904,
+        "ddos_windows": 876,
+        "ddos_share_pct": 49.21,
+        "eligible_flows": 19871248
+      },
+      "external_validation": {
+        "original_flows": 20115529,
+        "duplicates_removed": 628762,
+        "cleaned_flows": 19486767,
+        "windows": 72170,
+        "valid_windows": 57344,
+        "invalid_windows": 14826,
+        "benign_windows": 56070,
+        "ddos_windows": 1274,
+        "ddos_share_pct": 2.22,
+        "eligible_flows": 16688023
+      }
+    },
+    "split_overlap_window_uid": {
+      "train_vs_test": 0,
+      "train_vs_external": 0,
+      "test_vs_external": 0
+    },
+    "windowing_policy": {
+      "window_seconds": 5,
+      "min_flows": 10,
+      "attack_ratio_threshold": 0.5,
+      "max_other_attack_ratio": 0.05,
+      "sensitivity_thresholds": [0.1, 0.3, 0.5, 0.7, 0.9],
+      "documented_in": [
+        "DDoS_Detection_Windows_Generation.ipynb",
+        "06_DOCUMENTATION/FINAL_HPC_REPORT.md section 2",
+        "06_DOCUMENTATION/FEATURE_EXTRACTION_METHOD.md"
+      ]
+    },
+    "binary_format": {
+      "magic": "HPCFLOW1",
+      "version": 1,
+      "header_bytes": 32,
+      "header_struct": "<8sIIQ8s",
+      "record_bytes": 48,
+      "total_bytes_all_splits": 4292717136,
+      "labels_location": "external *.windows.csv manifests (never inside the flow payload)"
+    },
+    "audit_findings_recorded_by_project": [
+      {
+        "id": "repeated_window_ids",
+        "severity": "correction_required_in_new_pipeline",
+        "detail": "Windows spanning file boundaries may emit the same window_uid from separate per-file rows. Observed merged counts: train 10, test 6."
+      },
+      {
+        "id": "far_timestamp_rows_retained",
+        "severity": "informational",
+        "detail": "external report_far_timestamp_rows = 14756848 with drop_far_timestamps_setting_from_notebook = false. Retained and disclosed."
+      }
+    ]
+  },
+
+  "features": {
+    "predictor_count": 30,
+    "flow_feature_count": 12,
+    "graph_feature_count": 18,
+    "metadata_label_column_count": 11,
+    "output_column_count": 41,
+    "validation_status": "PASS",
+    "null_count": 0,
+    "nan_count": 0,
+    "inf_count": 0,
+    "leakage_columns_present": [],
+    "formula_fidelity": "verified against FEATURE_SPECIFICATION.md and FEATURE_EXTRACTION_METHOD.md; no discrepancy found",
+    "numerics": {
+      "variance_algorithm": "Welford online",
+      "accumulator": "long double",
+      "overflow_guard": "checked_add on uint64_t",
+      "graph_storage": "sparse std::unordered_map with 64-bit EdgeKey"
+    }
+  },
+
+  "implementations": {
+    "sequential": {
+      "implemented": true,
+      "correctness_verified": true,
+      "performance_measured": true,
+      "cluster_verified": "smoke_only"
+    },
+    "openmp": {
+      "implemented": true,
+      "correctness_verified": true,
+      "performance_measured": true,
+      "cluster_verified": "smoke_only",
+      "design": "thread-local ifstream, pre-allocated result slots, static/dynamic/guided schedule",
+      "best_end_to_end_speedup": 3.4,
+      "best_end_to_end_split": "external_validation",
+      "best_end_to_end_threads": 6,
+      "best_efficiency_pct": 84.8,
+      "total_benchmark_runs": 45
+    },
+    "mpi": {
+      "implemented": true,
+      "correctness_verified": true,
+      "performance_measured": false,
+      "cluster_verified": "smoke_only_2_ranks",
+      "design": "MPI_Init_thread FUNNELED, LPT greedy partition by flow_count, .rankX.part files, MPI_Barrier, MPI_Reduce, rank-0 deterministic merge"
+    },
+    "hybrid": {
+      "implemented": true,
+      "correctness_verified": true,
+      "performance_measured": false,
+      "cluster_verified": "smoke_only_2_ranks_x_2_threads",
+      "minimum_viable_config": "2 ranks x 2 threads = 4 cores"
+    },
+    "gpu": {
+      "implemented": true,
+      "implemented_for": "graph aggregation (legacy 19-column pipeline)",
+      "implemented_for_mlp": false,
+      "correctness_verified": true,
+      "performance_measured": true,
+      "hardware": "NVIDIA A100 80GB PCIe, rdgpu01",
+      "job_id": "191563",
+      "exit_code": "0:0",
+      "flows": 36062303,
+      "windows": 5530,
+      "edges": 29171,
+      "gpu_seconds": 30.281,
+      "cpu_seconds": 32.608,
+      "end_to_end_speedup": 1.077,
+      "full_datasets_blocked": true
+    }
+  },
+
+  "ml": {
+    "models_implemented": ["logistic_regression", "random_forest", "mlp"],
+    "mlp_framework": "sklearn.neural_network.MLPClassifier",
+    "mlp_is_gpu": false,
+    "feature_set_used": "legacy 19-column pipeline (derived/graph_windows.csv, 10355 windows)",
+    "feature_set_matches_validated_pipeline": false,
+    "trained_on_30_validated_features": false,
+    "cross_capture": {
+      "ltc_01_12_to_03_11": {
+        "logistic_regression": {"accuracy": 0.7107, "f1_ddos": 0.7679, "fpr_derived": 0.1529, "pr_auc": 0.9235, "roc_auc": 0.7997},
+        "random_forest": {"accuracy": 0.7568, "f1_ddos": 0.8290, "fpr_derived": 0.3891, "pr_auc": 0.9345, "roc_auc": 0.8251},
+        "mlp": {"accuracy": 0.7166, "f1_ddos": 0.7712, "fpr_derived": 0.1274, "pr_auc": 0.9319, "roc_auc": 0.8137}
+      },
+      "ltc_03_11_to_01_12": {
+        "logistic_regression": {"accuracy": 0.8229, "f1_ddos": 0.8958, "fpr_derived": 0.2061, "pr_auc": 0.9906, "roc_auc": 0.9035},
+        "random_forest": {"accuracy": 0.9009, "f1_ddos": 0.9448, "fpr_derived": 0.3091, "pr_auc": 0.9918, "roc_auc": 0.9149},
+        "mlp": {"accuracy": 0.8533, "f1_ddos": 0.9150, "fpr_derived": 0.1733, "pr_auc": 0.9924, "roc_auc": 0.9184}
+      }
+    },
+    "ablation_finding_01_12_to_03_11_random_forest": {
+      "flow_only_f1": 0.8180,
+      "graph_only_f1": 0.8295,
+      "combined_f1": 0.8290,
+      "interpretation": "Graph features add +0.197 F1 for Logistic Regression but only +0.011 for Random Forest. The project thesis is model-dependent and this is reported honestly."
+    },
+    "threshold_tuning": {
+      "configurations_improved": 2,
+      "configurations_worsened": 4,
+      "worst_delta": -0.0474,
+      "max_threshold_stdev": 0.3251,
+      "retained_as_negative_result": true
+    },
+    "persisted_models": false,
+    "fpr_emitted_as_column": false,
+    "pr_auc_column_name": "average_precision"
+  },
+
+  "metrics_compliance": {
+    "accuracy": {"required": true, "present": true},
+    "precision": {"required": true, "present": true},
+    "recall": {"required": true, "present": true},
+    "f1": {"required": true, "present": true},
+    "fpr": {"required": true, "present": false, "derivable": true, "audit_recovered_all_values": true},
+    "pr_auc": {"required": true, "present": true, "note": "emitted as average_precision"},
+    "execution_time": {"required": true, "present": true},
+    "throughput": {"required": true, "present": true},
+    "speedup": {"required": true, "present": true},
+    "parallel_efficiency": {"required": true, "present": true},
+    "memory_usage": {"required": true, "present": true},
+    "cpu_utilisation": {"required": true, "present": false},
+    "gpu_utilisation": {"required": true, "present": false},
+    "h2d_transfer_time": {"required": true, "present": false},
+    "d2h_transfer_time": {"required": true, "present": false}
+  },
+
+  "dashboard": {
+    "framework_required": "Streamlit",
+    "implemented": false,
+    "any_web_ui_found": false,
+    "dependencies_present": false,
+    "panels": {
+      "traffic_statistics": {"implemented": false, "data_ready": true},
+      "graph_characteristics": {"implemented": false, "data_ready": true},
+      "predictions": {"implemented": false, "data_ready": true, "note": "historical only unless models are persisted"},
+      "metrics": {"implemented": false, "data_ready": true},
+      "execution_time_comparison": {"implemented": false, "data_ready": true}
+    },
+    "estimated_effort_days": 1.5
+  },
+
+  "validation": {
+    "layer_1_unit_tests": {"tests": 4, "passed": 4, "status": "PASS"},
+    "layer_2_networkx": {
+      "windows_checked_per_split": 20,
+      "total_feature_checks": 1800,
+      "max_abs_error": {
+        "train": 7.28e-12,
+        "test": 5.68e-14,
+        "external_validation": 5.82e-11
+      },
+      "status": "PASS"
+    },
+    "layer_3_full_data_parity": {
+      "rows": 62300,
+      "thread_counts_tested": [1, 2, 4, 6, 8],
+      "max_abs_float_error": 0.0,
+      "metadata_exact": true,
+      "integers_exact": true,
+      "status": "PASS"
+    },
+    "layer_4_cluster_parity": {
+      "real_windows": 14,
+      "synthetic_windows": 4,
+      "numeric_values_checked_real": 420,
+      "numeric_values_checked_synthetic": 120,
+      "modes": ["sequential", "openmp", "mpi", "hybrid"],
+      "max_abs_float_error": 0.0,
+      "status": "PASS"
+    },
+    "cluster_failures_encountered": 6,
+    "cluster_failures_root_caused_and_rerun": 6,
+    "failure_causes": ["CRLF manifest line endings", "Open MPI launched via srun without PMIx"],
+    "failure_logs_retained": true
+  },
+
+  "performance": {
+    "local_hardware": "Intel Core i5-11400, 6 physical cores / 12 logical, Windows, MinGW g++ -std=c++17 -O2 -fopenmp",
+    "protocol": "3 repetitions per configuration, median reported with min/max/stdev",
+    "amdahl_derived_by_audit": {
+      "train_serial_fraction": 0.371,
+      "train_max_speedup": 2.69,
+      "test_serial_fraction": 0.277,
+      "test_max_speedup": 3.61,
+      "external_serial_fraction": 0.153,
+      "external_max_speedup": 6.54
+    },
+    "phase_attribution_train": {
+      "read_sequential_s": 1.052,
+      "read_8T_per_thread_s": 1.028,
+      "read_phase_speedup": 1.02,
+      "graph_build_sequential_s": 2.576,
+      "graph_build_8T_per_thread_s": 0.566,
+      "graph_build_phase_speedup": 4.55,
+      "feature_extraction_share_of_runtime_pct": 0.1,
+      "binding_constraint": "binary read does not parallelise; caps train at 2.69x"
+    },
+    "memory_scaling": {
+      "train_seq_mib": 26.2,
+      "train_8T_mib": 103.4,
+      "memory_ratio": 3.95,
+      "speedup_at_that_point": 2.223
+    },
+    "negative_scaling_observed": "external_validation 8T (2.299 s) slower than 6T (1.807 s); reported, not hidden",
+    "cluster_scaling_status": "BLOCKED",
+    "legacy_cluster_timings_present": true,
+    "legacy_cluster_timings_excluded_from_claims": true,
+    "claim_overstatement_found": false
+  },
+
+  "cluster": {
+    "name": "PARAM Rudra",
+    "host": "paramrudra.cdacdelhi.in",
+    "node": "rdcn20",
+    "cpu": "2x Intel Xeon Gold 6240R @ 2.40 GHz, 24 cores/socket, 1 thread/core",
+    "cores_per_node": 48,
+    "memory_mb": 192032,
+    "compiler": "GCC 12.3.0",
+    "mpi": "Open MPI 4.1.5",
+    "slurm": "23.11.5",
+    "account": "cdacd",
+    "qos": "chuk_delhi",
+    "max_cpus_per_job": 10,
+    "max_wall_hours": 12,
+    "smoke_jobs_completed": 8,
+    "smoke_jobs_failed_then_fixed": 6,
+    "scaling_configs_planned": 19,
+    "scaling_configs_executed": 0,
+    "blocker": {
+      "kind": "external_infrastructure",
+      "detail": "Shared /home (25 TiB) at 100% capacity with 1-5 MiB free; /scratch (120 TiB free) is drwx--x--x root:root and not user-writable",
+      "evidence": [
+        "24 MiB write/fsync probe failed with ENOSPC",
+        "10 MiB probe succeeded and its temporary file was removed",
+        "df snapshots conflict; filesystem rounds to 100% used"
+      ],
+      "handling_quality": "correct: no data deleted, no limits exceeded, no local timings substituted for cluster timings"
+    },
+    "gpu_mlp_is_not_blocked_by_storage": {
+      "claim": true,
+      "reasoning": "The 30-feature ML-ready dataset is approximately 7.5 MB (62300 x 30 float32) and fits the already-proven 10 MiB transfer budget. GPU-MLP is blocked by implementation effort, not by the cluster storage constraint."
+    }
+  },
+
+  "reproducibility": {
+    "steps_total": 13,
+    "steps_fully_reproducible": 5,
+    "deleted_artifacts": [
+      "HPC_FINAL_HANDOVER_V2/01_ML_READY_DATA (62300 x 30 CSV+Parquet, feature_dictionary.csv, ml_input_schema.json, feature_groups.json, label_mapping.json, dataset_summary.csv, feature_ranges.csv, ML_TEAM_README.md)",
+      "HPC_FINAL_HANDOVER_V2.zip",
+      "HPC_FINAL_HANDOVER.zip",
+      "DDoS_project_outputs/processed_full/*.parquet",
+      "processed_fast/",
+      "data_prepared/",
+      "results_full/",
+      "HPC_MPI_OpenMP/results_cluster_smoke (partial)",
+      "logs/"
+    ],
+    "notebook_default_mismatch": {
+      "present": true,
+      "committed_values": {"MAX_ROWS_PER_FILE": 300000, "RUN_TAG": "fast"},
+      "evidence_produced_with": "processed_full",
+      "effect": "running the committed notebook reproduces smoke-scale data, not the reported numbers"
+    },
+    "upstream_pipeline_rerunnable": false,
+    "upstream_blocker": "prepare_inputs.py requires dataset_root/flows/*.parquet which was deleted",
+    "broken_doc_references": [
+      "FEATURE_SPECIFICATION.md -> HPC_FINAL_HANDOVER/01_ML_READY_DATA/feature_dictionary.csv (deleted, and V1 path)"
+    ]
+  },
+
+  "documentation": {
+    "quality": "high",
+    "overclaiming_found": false,
+    "limitations_disclosed": 8,
+    "self_weakening_disclosures": [
+      "external label=0 windows are not guaranteed pure benign",
+      "threshold tuning mostly negative",
+      "graph features add almost nothing to Random Forest"
+    ],
+    "legacy_current_separation": {
+      "stated_in_documents": true,
+      "stated_at_entry_point": false,
+      "locations": ["06_DOCUMENTATION/LIMITATIONS.md section 8", "reports/PARAM_CLUSTER_READINESS.md"],
+      "risk": "highest misreading probability in the project"
+    },
+    "environment_doc_hazard": "hpc_cluster/ENVIRONMENT_VERIFICATION.md records unrelated DDoS programs; already flagged as unusable evidence in PARAM_CLUSTER_READINESS.md"
+  },
+
+  "issue_summary": {
+    "total": 26,
+    "by_severity": {"P0": 4, "P1": 6, "P2": 9, "P3": 7},
+    "p0_issues": [
+      "I01 Streamlit dashboard entirely absent",
+      "I02 GPU-accelerated MLP train/inference not implemented",
+      "I03 No ML training on the validated 30-feature dataset",
+      "I04 Cluster-scale MPI/hybrid performance unmeasured"
+    ],
+    "controllable_issues": 13,
+    "externally_blocked_issues": 2,
+    "estimated_remediation_days": 5.5
+  },
+
+  "compliance_tally": {
+    "requirements_evaluated": 60,
+    "verified_complete": 34,
+    "implemented_legacy_pipeline_only": 4,
+    "smoke_test_verified": 2,
+    "partially_complete": 11,
+    "not_implemented": 8,
+    "blocked": 1
+  },
+
+  "verification_questions": {
+    "total": 48,
+    "yes": 35,
+    "partial": 2,
+    "no": 11
+  },
+
+  "final_status": {
+    "dataset_and_preprocessing": "VERIFIED COMPLETE",
+    "graph_construction_and_features": "VERIFIED COMPLETE",
+    "openmp_implementation": "VERIFIED COMPLETE",
+    "mpi_implementation": "SMOKE TEST VERIFIED",
+    "hybrid_implementation": "SMOKE TEST VERIFIED",
+    "mpi_hybrid_performance": "NOT IMPLEMENTED",
+    "gpu_graph_aggregation": "SMOKE TEST VERIFIED (legacy pipeline)",
+    "gpu_mlp_training_inference": "NOT IMPLEMENTED",
+    "ml_models_on_legacy_features": "VERIFIED COMPLETE",
+    "ml_models_on_validated_features": "NOT IMPLEMENTED",
+    "metrics_required_set": "PARTIALLY COMPLETE",
+    "streamlit_dashboard": "NOT IMPLEMENTED",
+    "correctness_validation": "VERIFIED COMPLETE",
+    "performance_scaling_local": "VERIFIED COMPLETE",
+    "performance_scaling_cluster": "BLOCKED",
+    "reproducibility": "PARTIALLY COMPLETE",
+    "documentation": "PARTIALLY COMPLETE",
+    "overall_project": "PARTIALLY COMPLETE - SCOPE DIVERGENCE DECLARED"
+  }
+}

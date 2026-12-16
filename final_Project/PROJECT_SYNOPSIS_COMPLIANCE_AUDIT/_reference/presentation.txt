@@ -1,0 +1,223 @@
+
+===== SLIDE 1 =====
+PROJECT TITLE
+A Scalable Hybrid MPI–OpenMP–GPU Framework for Graph-Based DDoS Detection and Network Traffic Analysis
+Temporal communication graphs built from CIC-DDoS2019 traffic are converted into fixed-length fingerprints, classified as benign or DDoS, and evaluated jointly for detection quality and parallel computing performance.
+Presented by :
+AMIT KUMAR
+MEHUL LAHOT
+NASREEN PARWEEN
+
+===== SLIDE 2 =====
+PROBLEM STATEMENT AND MOTIVATION
+DDoS Attacks and the Limits of Flow-Based Analysis
+DDoS and network availability
+Many sources flood a victim with traffic, exhausting bandwidth, connection tables or CPU until legitimate users lose access.
+Conventional flow-based analysis
+Traffic is summarised per flow (packet counts, bytes, duration) and classified one row at a time.
+Why individual flows fall short
+Flow statistics do not show who communicates with whom; many sources converging on one host appear as unrelated rows.
+Computational challenge
+Large captures hold millions of flows; windowing, graph construction and feature extraction are costly on a single thread.
+Graph-Based DDoS Detection · Hybrid MPI–OpenMP–GPU Framework · 2 / 9
+
+===== SLIDE 3 =====
+LIMITATIONS, RESEARCH GAP AND PROPOSED SOLUTION
+From Flow Statistics to a Jointly Evaluated Graph Framework
+Limitations of existing approaches
+Flow-based methods
+ treat records independently and miss communication relationships.
+Temporal analysis
+ matters: whole-capture aggregates hide bursts, while short windows expose how an attack builds.
+Dataset compatibility:
+ models tied to one feature schema generalise poorly to other datasets.
+Computational cost:
+ graph construction and feature extraction are expensive at scale.
+Evaluation:
+ detection quality and HPC performance must be assessed together, since a fast but inaccurate detector (or the reverse) is not deployable.
+Proposed solution
+A scalable hybrid MPI–OpenMP–GPU framework that turns five-second windows into directed weighted graphs and detects DDoS from a combined flow + graph fingerprint.
+Research contribution
+Temporal graph features for DDoS analysis
+Hybrid parallel pipeline with a sequential baseline
+Joint detection and HPC evaluation
+Graph-Based DDoS Detection · Hybrid MPI–OpenMP–GPU Framework · 3 / 9
+
+===== SLIDE 4 =====
+PROPOSED METHODOLOGY
+End-to-End Workflow from Dataset to Dashboard
+1
+ CIC-DDoS2019 Dataset
+Labelled benign and DDoS flow records (primary dataset).
+→
+2
+ Data Preprocessing
+Cleaning, label encoding and schema harmonisation across datasets.
+→
+3
+ Five-Second Windows
+Records grouped by timestamp into independent temporal windows.
+↓
+4
+ MPI Workload Distribution
+Windows or batches assigned across processes for concurrent work.
+→
+5
+ OpenMP Graph + Features
+Threads build directed weighted graphs and extract features per window.
+→
+6
+ Traffic Fingerprint
+Flow and graph features merged into one fixed-length vector.
+↓
+7
+ ML Classification
+LR, RF and MLP; GPU for suitable batched MLP operations.
+→
+8
+ Detection + HPC Evaluation
+F1, PR-AUC, FPR; time, speedup, efficiency, transfer overhead.
+→
+9
+ Streamlit Dashboard
+Interactive display of results and traffic windows.
+Baseline:
+ every stage executed sequentially on the CPU.
+Accelerated:
+ MPI + OpenMP on the CPU; GPU for suitable MLP operations where supported.
+Graph-Based DDoS Detection · Hybrid MPI–OpenMP–GPU Framework · 4 / 9
+
+===== SLIDE 5 =====
+HYBRID MPI–OPENMP–GPU ARCHITECTURE
+Three Levels of Parallelism
+MPI — distributed memory
+Distributes independent windows or batches across processes so they are handled concurrently.
+OpenMP — shared memory
+Threads within a node parallelise graph construction and feature extraction.
+GPU — numerical throughput
+Accelerates suitable batched MLP work; CPU–GPU transfer overhead is measured. Multiple nodes or GPUs are not assumed.
+Graph-Based DDoS Detection · Hybrid MPI–OpenMP–GPU Framework · 6 / 9
+
+===== SLIDE 6 =====
+GRAPH-BASED TRAFFIC REPRESENTATION
+Directed Weighted Graphs and Feature Engineering
+Each five-second window is a directed weighted graph: 
+IP addresses are nodes
+, 
+communications are directed edges
+, and edge weights count packets, bytes and flows.
+Flow-level features
+Graph-level features
+Flow count
+Average packet count
+Average flow duration
+Total traffic volume
+Packet and byte statistics
+Unique source / destination IPs
+Node and edge counts
+Average / max in- and out-degree
+Density D = |E| / (|V|(|V|−1))
+Weighted degree
+Source entropy H = −Σ pᵢ log₂ pᵢ, concentration
+Traffic fingerprint
+x_t = [ f_flow ‖ f_graph ] — concatenated into one fixed-length vector per window, whatever its size.
+Graph-Based DDoS Detection · Hybrid MPI–OpenMP–GPU Framework · 5 / 9
+
+===== SLIDE 7 =====
+MACHINE LEARNING MODELS AND EXPERIMENTAL EVALUATION
+Three Models, Three Feature Configurations, Two Evaluation Axes
+Model
+Description
+Role
+Logistic Regression
+Linear classifier
+Baseline
+Random Forest
+Ensemble of decision trees
+Robust, non-linear
+Multilayer Perceptron
+Neural network
+Non-linear patterns; GPU-suited
+Configuration
+Flow
+Graph
+1. Flow-only
+✓
+–
+2. Graph-only
+–
+✓
+3. Combined
+✓
+✓
+Evaluation
+Metrics
+Detection
+Accuracy · Precision · Recall · F1-score · False-positive rate · PR-AUC
+HPC
+Execution time · throughput · speedup · parallel efficiency · CPU/GPU utilisation · memory consumption · transfer overhead
+Formulas
+Speedup = Sequential Execution Time / Parallel Execution Time · Efficiency = Speedup / p · FPR = FP / (FP + TN)
+Results are reported only from experiments actually run; no figures are shown here.
+Graph-Based DDoS Detection · Hybrid MPI–OpenMP–GPU Framework · 7 / 9
+
+===== SLIDE 8 =====
+IMPLEMENTATION TIMELINE AND EXPECTED OUTCOMES
+Four-Week Plan and Deliverables
+Dashed bar: GPU integration is conditional on available hardware.
+Expected deliverables
+Preprocessed five-second window dataset
+Temporal graph builder and fingerprints
+Trained LR, RF and MLP models
+MPI + OpenMP implementation, GPU where supported
+Detection and HPC evaluation results
+Streamlit dashboard
+Final report
+Graph-Based DDoS Detection · Hybrid MPI–OpenMP–GPU Framework · 8 / 9
+
+===== SLIDE 9 =====
+CONCLUSION AND REFERENCES
+Overall Contribution
+Temporal graph-based analysis
+ of traffic in five-second windows.
+Combined flow-level and graph-level features
+ in one fixed-length fingerprint.
+ML-based classification
+ of benign and DDoS windows.
+Hybrid parallel computing
+ with MPI, OpenMP and conditional GPU use.
+Joint evaluation
+ of detection quality and computational efficiency.
+References
+[1] I. Sharafaldin et al., “Developing realistic DDoS attack dataset and taxonomy,” in 
+Proc. IEEE ICCST
+, 2019.
+[2] L. Breiman, “Random forests,” 
+Mach. Learn.
+, vol. 45, no. 1, pp. 5–32, 2001.
+[3] MPI Forum, 
+MPI: A Message-Passing Interface Standard, Version 4.0
+, 2021.
+[4] L. Dagum and R. Menon, “OpenMP,” 
+IEEE Comput. Sci. Eng.
+, vol. 5, no. 1, pp. 46–55, 1998.
+[5] F. Pedregosa et al., “Scikit-learn,” 
+J. Mach. Learn. Res.
+, vol. 12, pp. 2825–2830, 2011.
+Graph-Based DDoS Detection · Hybrid MPI–OpenMP–GPU Framework · 9 / 9
+
+===== SLIDE 10 =====
+THANK YOU
+
+
+===== SPEAKER NOTES =====
+-- ppt/notesSlides/notesSlide1.xml: 10
+-- ppt/notesSlides/notesSlide10.xml: &lt;number&gt;
+-- ppt/notesSlides/notesSlide2.xml: 10
+-- ppt/notesSlides/notesSlide3.xml: 10
+-- ppt/notesSlides/notesSlide4.xml: 10
+-- ppt/notesSlides/notesSlide5.xml: 10
+-- ppt/notesSlides/notesSlide6.xml: 10
+-- ppt/notesSlides/notesSlide7.xml: 10
+-- ppt/notesSlides/notesSlide8.xml: 10
+-- ppt/notesSlides/notesSlide9.xml: 10
