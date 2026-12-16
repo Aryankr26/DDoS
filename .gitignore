@@ -1,7 +1,8 @@
-﻿# Raw datasets (large)
+# Raw datasets (large)
 01-12/
 03-11/
 DDoS Dataset/
+DDoS_project_outputs/
 *.zip
 *.tar.gz
 
@@ -20,6 +21,12 @@ final_Project/HPC_MPI_OpenMP/logs/
 final_Project/HPC_MPI_OpenMP/results_full/
 final_Project/HPC_MPI_OpenMP/outputs/
 final_Project/HPC_MPI_OpenMP/results_cluster_smoke/
+final_Project/HPC_MPI_OpenMP/results_local_scaling/ml/all_features.csv
+final_Project/HPC_MPI_OpenMP/results_local_scaling/ml/train_features.csv
+final_Project/HPC_MPI_OpenMP/results_local_scaling/ml/test_features.csv
+final_Project/HPC_MPI_OpenMP/results_local_scaling/ml/external_features.csv
+final_Project/HPC_MPI_OpenMP/results_local_scaling/ml/*_predictions.csv
+final_Project/HPC_MPI_OpenMP/results_local_scaling/ml/models/
 
 # Smoke/test fixtures (generated)
 cluster-smoke/

@@ -1,0 +1,118 @@
+{
+  "cli_and_crlf": {
+    "test": "cli_mode_dispatch_and_crlf_manifest",
+    "status": "PASS",
+    "detail": "--mode=mpi/--mode=hybrid rejected on non-MPI binary, --mode=openmp --threads=2 parity 0.0, CRLF manifest parity 0.0"
+  },
+  "three_way_real_parity": {
+    "test": "three_way_real_data_parity",
+    "status": "PASS",
+    "valid_windows_checked": 257,
+    "features_per_window": 30,
+    "networkx_max_abs_error": 4.656612873077393e-10,
+    "cpp_vs_extract_features_max_abs_error": 2.7939677238464355e-09,
+    "cpp_vs_extract_features_max_rel_error": 1.0725691019653888e-13,
+    "schedules_verified": [
+      "static",
+      "dynamic",
+      "guided"
+    ]
+  },
+  "weak_scaling_rows": [
+    {
+      "threads": 1,
+      "mode": "sequential",
+      "windows": 250,
+      "flows": 250000,
+      "flows_per_thread": 250000,
+      "repetitions": 3,
+      "median_total_wall_s": 0.0758404,
+      "stdev_total_wall_s": 0.006051806347694875,
+      "median_processing_wall_s": 0.0695013,
+      "weak_efficiency_e2e_pct": 100.0,
+      "weak_efficiency_kernel_pct": 100.0,
+      "median_flows_per_s": 3296396.116,
+      "median_peak_rss_mib": 5.90625
+    },
+    {
+      "threads": 2,
+      "mode": "openmp",
+      "windows": 500,
+      "flows": 500000,
+      "flows_per_thread": 250000,
+      "repetitions": 3,
+      "median_total_wall_s": 0.0896771,
+      "stdev_total_wall_s": 0.005205895106831614,
+      "median_processing_wall_s": 0.0790162,
+      "weak_efficiency_e2e_pct": 84.57053138426645,
+      "weak_efficiency_kernel_pct": 87.95829209706365,
+      "median_flows_per_s": 5575559.424,
+      "median_peak_rss_mib": 6.68359375
+    },
+    {
+      "threads": 4,
+      "mode": "openmp",
+      "windows": 1000,
+      "flows": 1000000,
+      "flows_per_thread": 250000,
+      "repetitions": 3,
+      "median_total_wall_s": 0.0959167,
+      "stdev_total_wall_s": 0.02625432964541278,
+      "median_processing_wall_s": 0.0904805,
+      "weak_efficiency_e2e_pct": 79.06902551901808,
+      "weak_efficiency_kernel_pct": 76.8135675642818,
+      "median_flows_per_s": 10425713.14,
+      "median_peak_rss_mib": 7.921875
+    },
+    {
+      "threads": 6,
+      "mode": "openmp",
+      "windows": 1500,
+      "flows": 1500000,
+      "flows_per_thread": 250000,
+      "repetitions": 3,
+      "median_total_wall_s": 0.1055156,
+      "stdev_total_wall_s": 0.011039017365840733,
+      "median_processing_wall_s": 0.0980074,
+      "weak_efficiency_e2e_pct": 71.87600696010827,
+      "weak_efficiency_kernel_pct": 70.91433912133166,
+      "median_flows_per_s": 14215907.41,
+      "median_peak_rss_mib": 8.80859375
+    }
+  ],
+  "schedule_comparison_rows": [
+    {
+      "threads": 4,
+      "schedule": "static",
+      "windows": 1000,
+      "flows": 1000000,
+      "repetitions": 3,
+      "median_total_wall_s": 0.0997735,
+      "stdev_total_wall_s": 0.007817437030766539,
+      "median_processing_wall_s": 0.092152,
+      "median_flows_per_s": 10022701.42
+    },
+    {
+      "threads": 4,
+      "schedule": "dynamic",
+      "windows": 1000,
+      "flows": 1000000,
+      "repetitions": 3,
+      "median_total_wall_s": 0.0921334,
+      "stdev_total_wall_s": 0.0024518583856604215,
+      "median_processing_wall_s": 0.0859636,
+      "median_flows_per_s": 10853827.17
+    },
+    {
+      "threads": 4,
+      "schedule": "guided",
+      "windows": 1000,
+      "flows": 1000000,
+      "repetitions": 3,
+      "median_total_wall_s": 0.0920665,
+      "stdev_total_wall_s": 0.003295528271764635,
+      "median_processing_wall_s": 0.0863228,
+      "median_flows_per_s": 10861714.09
+    }
+  ]
+}

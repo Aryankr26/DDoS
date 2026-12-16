@@ -150,6 +150,9 @@ std::unordered_map<std::string, std::size_t> read_manifest_header(std::ifstream&
     if (!std::getline(input, line)) {
         throw std::runtime_error("Window manifest is empty");
     }
+    if (!line.empty() && line.back() == '\r') {
+        line.pop_back();
+    }
     const auto columns = parse_csv_line(line);
     std::unordered_map<std::string, std::size_t> indexes;
     for (std::size_t i = 0; i < columns.size(); ++i) {
@@ -178,6 +181,9 @@ std::vector<WindowMeta> load_manifest(const fs::path& path) {
     std::uint64_t expected_index = 0;
     std::uint64_t previous_offset_end = 0;
     while (std::getline(input, line)) {
+        if (!line.empty() && line.back() == '\r') {
+            line.pop_back();
+        }
         if (line.empty()) {
             continue;
         }
@@ -336,8 +342,25 @@ std::string serialize_row(const WindowMeta& meta, const hpcddos::WindowFeatures&
 Arguments parse_arguments(int argc, char** argv) {
     Arguments args;
     for (int i = 1; i < argc; ++i) {
-        const std::string option = argv[i];
+        const std::string raw = argv[i];
+        std::string option = raw;
+        std::string inline_val;
+        bool has_inline = false;
+        if (raw.rfind("--", 0) == 0) {
+            const std::size_t eq = raw.find('=');
+            if (eq != std::string::npos) {
+                option = raw.substr(0, eq);
+                inline_val = raw.substr(eq + 1);
+                has_inline = true;
+            }
+        }
         const auto value = [&]() -> std::string {
+            if (has_inline) {
+                if (inline_val.empty()) {
+                    throw std::runtime_error("Empty value after " + option + "=");
+                }
+                return inline_val;
+            }
             if (i + 1 >= argc) {
                 throw std::runtime_error("Missing value after " + option);
             }
@@ -359,7 +382,7 @@ Arguments parse_arguments(int argc, char** argv) {
                          "[--benchmark FILE] [--edge-export-dir DIR]\n";
             std::exit(0);
         } else {
-            throw std::runtime_error("Unknown option: " + option);
+            throw std::runtime_error("Unknown option: " + raw);
         }
     }
     if (args.input.empty() || args.manifest.empty() || args.output.empty()) {
@@ -868,17 +891,29 @@ int run_local(int argc, char** argv) {
     return 0;
 }
 
+#ifdef HPC_USE_MPI
+std::string detect_requested_mode(int argc, char** argv) {
+    std::string mode = "sequential";
+    for (int i = 1; i < argc; ++i) {
+        const std::string arg = argv[i];
+        if (arg == "--mode" && i + 1 < argc) {
+            mode = argv[++i];
+        } else if (arg.rfind("--mode=", 0) == 0) {
+            mode = arg.substr(7);
+        }
+    }
+    return mode;
+}
+#endif
+
 }  // namespace
 
 int main(int argc, char** argv) {
 #ifdef HPC_USE_MPI
-    bool requests_mpi = false;
-    for (int i = 1; i < argc; ++i) {
-        if (std::string(argv[i]) == "mpi" || std::string(argv[i]) == "hybrid") {
-            requests_mpi = true;
-        }
+    const std::string requested_mode = detect_requested_mode(argc, argv);
+    if (requested_mode == "mpi" || requested_mode == "hybrid") {
+        return run_mpi(argc, argv);
     }
-    if (requests_mpi) return run_mpi(argc, argv);
 #endif
     try {
         return run_local(argc, argv);

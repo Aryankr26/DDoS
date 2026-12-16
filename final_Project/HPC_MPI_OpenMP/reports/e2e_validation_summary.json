@@ -1,0 +1,32 @@
+[
+  {
+    "test": "cpp_unit_tests",
+    "status": "PASS",
+    "detail": "PASS graph feature unit tests"
+  },
+  {
+    "test": "dataset_integrity_schema_leakage",
+    "status": "PASS",
+    "detail": "62,300 valid rows across 3 splits, 30 predictors, 0 nulls/NaNs/Infs, 0 UID overlap, 0 leakage columns"
+  },
+  {
+    "test": "cpp_vs_python_feature_parity",
+    "status": "PASS",
+    "detail": "All 6 representative C++ windows and full-split statistics match (max_mean_diff=2.842e-14)"
+  },
+  {
+    "test": "ml_models_inference_and_parity",
+    "status": "PASS",
+    "detail": "54 CPU runs + 6 PyTorch runs verified; live inference matches recorded accuracy across all feature groups (PyTorch train->test acc=0.9410)"
+  },
+  {
+    "test": "streamlit_dashboard_5_panels",
+    "status": "PASS",
+    "detail": "All 5 Streamlit dashboard panels rendered via AppTest with zero exceptions and real data"
+  },
+  {
+    "test": "slurm_script_syntax_and_limits",
+    "status": "PASS",
+    "detail": "Verified (static LF/SBATCH/control-block checks (no local bash)) on 7 scripts: run_openmp_scaling.slurm, run_mpi.slurm, run_hybrid.slurm, run_hybrid_4x2.slurm, run_cpu_ml.slurm, run_gpu_mlp.slurm, run_scaling.slurm"
+  }
+]

@@ -6,15 +6,13 @@ the source Parquet files or run model training.
 
 ## Dataset and policy
 
-The streaming audit scanned 19 Parquet files and 89,431,605 input rows. The
-prepared feature inputs contain 70,427,637 CIC-DDoS2019 rows and 19,486,767
-external rows after the upstream cleaning policy. Duplicate CIC window-table
-rows are merged by split, capture, and five-second window; source files remain
-unchanged. Only valid windows are emitted as feature rows. The external
-validation policy rejects windows with more than 5% other-attack flows.
+The canonical cleaned dataset resides at `D:\HPC\DDoS_project_outputs\processed_full` (reconciling earlier references to `final_Project\DDoS_project_outputs\processed_full`). Live verification (`reports/canonical_dataset_verification.json`) confirmed **19** flow Parquet files and **89,431,605** cleaned flow rows (`1,231,189,827` bytes). Duplicate CIC window-table entries are coalesced by split, capture, and five-second window (`3,176` valid train, `1,780` valid test, `57,344` valid external = `62,300` total valid windows).
 
-Full audit details and limitations are in
-[`reports/dataset_audit/dataset_validation_report.md`](reports/dataset_audit/dataset_validation_report.md).
+Full audit details, verification reports, and frozen manifest:
+- [`reports/dataset_audit/dataset_validation_report.md`](reports/dataset_audit/dataset_validation_report.md)
+- [`reports/canonical_dataset_verification.json`](reports/canonical_dataset_verification.json)
+- [`reports/FROZEN_FEATURE_MANIFEST.json`](reports/FROZEN_FEATURE_MANIFEST.json)
+- [`reports/HPC_STAGE_COMPLETION_REPORT.md`](reports/HPC_STAGE_COMPLETION_REPORT.md)
 
 ## Local build and tests (Windows/MSYS2)
 
@@ -26,9 +24,10 @@ required to build the executable. From PowerShell:
 ```
 
 The script builds the sequential/OpenMP executable and C++ unit tests, runs
-the unit tests, and checks preparation/audit Python syntax. The local build
-requires an MSYS2 `g++` with OpenMP and `psapi`; Python dependencies are listed
-in `requirements.txt`.
+the unit tests, and checks preparation/audit Python syntax. Additional verification scripts:
+- `python .\python\verify_hpc_stage.py`: CLI `--mode=mpi`/`--mode=hybrid` dispatch + CRLF regression, 3-way real-data parity (`C++` vs `NetworkX` vs `extract_features.py`, `max_rel_error=1.07e-13`), local OpenMP weak scaling (`1/2/4/6T`), and OpenMP schedule comparison (`static`/`dynamic`/`guided`).
+- `python .\python\freeze_canonical_outputs.py`: exports and checksums the frozen 62,300-row valid-only 30-feature ML-ready CSV/Parquet handover.
+- `python .\python\test_e2e_pipeline.py`: full end-to-end verification (C++ tests, schemas, parity, ML inference, 5-panel Streamlit `AppTest`, SLURM static checks).
 
 The supported processor arguments are shown by:
 

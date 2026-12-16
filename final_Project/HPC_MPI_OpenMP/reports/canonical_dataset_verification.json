@@ -1,0 +1,157 @@
+{
+  "canonical_processed_full_path": "D:\\HPC\\DDoS_project_outputs\\processed_full",
+  "historical_audit_path_discrepancy": "D:\\HPC\\final_Project\\DDoS_project_outputs\\processed_full (historical) vs D:\\HPC\\DDoS_project_outputs\\processed_full (actual)",
+  "flow_parquet_files_count": 19,
+  "total_cleaned_flows": 89431605,
+  "total_flow_parquet_bytes": 1231189827,
+  "flow_files": [
+    {
+      "file": "01-12__DrDoS_DNS.parquet",
+      "rows": 5074413,
+      "bytes": 44288056,
+      "status": "VERIFIED"
+    },
+    {
+      "file": "01-12__DrDoS_LDAP.parquet",
+      "rows": 2181542,
+      "bytes": 16432542,
+      "status": "VERIFIED"
+    },
+    {
+      "file": "01-12__DrDoS_MSSQL.parquet",
+      "rows": 4524498,
+      "bytes": 53400436,
+      "status": "VERIFIED"
+    },
+    {
+      "file": "01-12__DrDoS_NetBIOS.parquet",
+      "rows": 4094986,
+      "bytes": 29540056,
+      "status": "VERIFIED"
+    },
+    {
+      "file": "01-12__DrDoS_NTP.parquet",
+      "rows": 1217007,
+      "bytes": 33976195,
+      "status": "VERIFIED"
+    },
+    {
+      "file": "01-12__DrDoS_SNMP.parquet",
+      "rows": 5161377,
+      "bytes": 43988683,
+      "status": "VERIFIED"
+    },
+    {
+      "file": "01-12__DrDoS_SSDP.parquet",
+      "rows": 2611374,
+      "bytes": 54154228,
+      "status": "VERIFIED"
+    },
+    {
+      "file": "01-12__DrDoS_UDP.parquet",
+      "rows": 3136802,
+      "bytes": 64844325,
+      "status": "VERIFIED"
+    },
+    {
+      "file": "01-12__Syn.parquet",
+      "rows": 1582681,
+      "bytes": 17245768,
+      "status": "VERIFIED"
+    },
+    {
+      "file": "01-12__TFTP.parquet",
+      "rows": 20107827,
+      "bytes": 343884951,
+      "status": "VERIFIED"
+    },
+    {
+      "file": "01-12__UDPLag.parquet",
+      "rows": 370605,
+      "bytes": 5485353,
+      "status": "VERIFIED"
+    },
+    {
+      "file": "03-11__LDAP.parquet",
+      "rows": 2113234,
+      "bytes": 14918696,
+      "status": "VERIFIED"
+    },
+    {
+      "file": "03-11__MSSQL.parquet",
+      "rows": 5775786,
+      "bytes": 69728549,
+      "status": "VERIFIED"
+    },
+    {
+      "file": "03-11__NetBIOS.parquet",
+      "rows": 3455899,
+      "bytes": 25040603,
+      "status": "VERIFIED"
+    },
+    {
+      "file": "03-11__Portmap.parquet",
+      "rows": 191694,
+      "bytes": 1653740,
+      "status": "VERIFIED"
+    },
+    {
+      "file": "03-11__Syn.parquet",
+      "rows": 3837742,
+      "bytes": 57237310,
+      "status": "VERIFIED"
+    },
+    {
+      "file": "03-11__UDP.parquet",
+      "rows": 3782206,
+      "bytes": 77909208,
+      "status": "VERIFIED"
+    },
+    {
+      "file": "03-11__UDPLag.parquet",
+      "rows": 725165,
+      "bytes": 11278980,
+      "status": "VERIFIED"
+    },
+    {
+      "file": "ids2018__NF-CICIDS2018-v3.parquet",
+      "rows": 19486767,
+      "bytes": 266182148,
+      "status": "VERIFIED"
+    }
+  ],
+  "splits": {
+    "train": {
+      "source_file": "D:\\HPC\\DDoS_project_outputs\\processed_full\\windows_cic_01-12_train.parquet",
+      "raw_window_rows": 5492,
+      "unique_windows": 5482,
+      "valid_windows": 3176,
+      "invalid_windows": 2306,
+      "valid_benign": 896,
+      "valid_ddos": 2280,
+      "eligible_flows": 50053230
+    },
+    "test": {
+      "source_file": "D:\\HPC\\DDoS_project_outputs\\processed_full\\windows_cic_03-11_test.parquet",
+      "raw_window_rows": 4879,
+      "unique_windows": 4873,
+      "valid_windows": 1780,
+      "invalid_windows": 3093,
+      "valid_benign": 904,
+      "valid_ddos": 876,
+      "eligible_flows": 19871248
+    },
+    "external_validation": {
+      "source_file": "D:\\HPC\\DDoS_project_outputs\\processed_full\\windows_ids2018_external.parquet",
+      "raw_window_rows": 72170,
+      "unique_windows": 72170,
+      "valid_windows": 57344,
+      "invalid_windows": 14826,
+      "valid_benign": 56070,
+      "valid_ddos": 1274,
+      "eligible_flows": 16688023
+    }
+  },
+  "total_valid_windows": 62300,
+  "status": "PASS"
+}
