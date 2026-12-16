@@ -134,7 +134,7 @@ Top-level (`D:\HPC`):
 | `final_Project/PROJECT_SYNOPSIS_COMPLIANCE_AUDIT/` | This audit's 17 artifacts | tracked (commit 112e2d8) |
 | `README.md` | Project README | tracked |
 | `requirements.txt` | pandas, numpy, scikit-learn only | tracked |
-| `report.md` | This report | untracked |
+| `report.md` | This report | tracked (commit 2b440c4) |
 
 Total tracked files: **343** (321 at commit c2073ca + 22 added in 112e2d8). Git LFS is **not** configured; large binaries/datasets are gitignored.
 
@@ -145,7 +145,7 @@ Total tracked files: **343** (321 at commit c2073ca + 22 added in 112e2d8). Git 
 Source: `final_Project/HPC_MPI_OpenMP/reports/dataset_audit.json` (246 KB), `final_Project/HPC_FINAL_HANDOVER_V2/05_VALIDATION_REPORTS/dataset_validation.json`, `FINAL_HPC_REPORT.md`.
 
 ### Primary dataset — CIC-DDoS2019
-- Original CSVs: **19 files** (11 train in `01-12/`, 8 test in `03-11/`; present locally, gitignored). Lock file `.~lock.UDPLag.csv#` in `03-11/` is correctly skipped by `build_graph_windows.py`.
+- Original CSVs: **18 files** (11 train in `DDoS Dataset/01-12/`, 7 test in `DDoS Dataset/03-11/`; present locally, gitignored under `DDoS Dataset/`). No lock file present in `03-11/`.
 - Intermediate cleaned Parquet: **19 flow Parquet files + 3 window Parquet files** (11 train + 7 test + 1 external `NF-CICIDS2018-v3`) under `DDoS_project_outputs/processed_full/`, documented in `dataset_audit.json`. **The directory EXISTS at the HPC root (`D:\HPC\DDoS_project_outputs\processed_full/`) and all 19 flow Parquet files match `dataset_audit.json` byte-for-byte (19/19 size cross-check). However, `dataset_audit.json` references path `final_Project/DDoS_project_outputs/processed_full`, which does NOT exist — a path mismatch in the audit JSON. The directory is NOT gitignored at the repo root (only `final_Project/DDoS_project_outputs/` is ignored), so it appears as untracked and must NOT be committed (large data).**
 - Cleaned flow rows: **89,431,605**; bytes scanned: **1,231,189,827**
 - Integrity checks: **44 / 44 pass**, 0 failures
@@ -432,7 +432,7 @@ Of 13 steps, **5 fully reproducible**; 8 blocked by deleted inputs (`01_ML_READY
 - `.pptx` and `*_Simple*.docx` gitignored (recovered text in `_reference/*.txt`).
 - Large raw zips and capture folders gitignored (appropriate).
 - `.gitignore` has broad `derived/*_predictions.csv` and `derived/representative_benchmarks/` exclusions — reasonable for noisy generated outputs.
-- **Untracked large data at repo root:** `DDoS_project_outputs/` (containing the intact `processed_full/` cleaned Parquet data) is **not** gitignored at the root level (only `final_Project/DDoS_project_outputs/` is ignored). It appears as untracked and must NOT be committed. `dataset_audit.json` references path `final_Project/DDoS_project_outputs/processed_full`, which does NOT exist — a path mismatch versus the actual root location. Consider adding `DDoS_project_outputs/` to `.gitignore` for consistency.
+- **Untracked large data at repo root:** `DDoS_project_outputs/` (containing the intact `processed_full/` cleaned Parquet data) **is now added to `.gitignore`** (line 5) for consistency with `final_Project/DDoS_project_outputs/`. It appears as untracked/ignored and must NOT be committed. `dataset_audit.json` references path `final_Project/DDoS_project_outputs/processed_full`, which does NOT exist — a path mismatch versus the actual root location.
 - No secrets, keys, or credentials found (scan of README/report/manifest clean).
 - **Cleanup actions taken (Phase C/D):** No tracked files were deleted, moved, or rewritten. Rationale: the tracked tree contains no build/cache/temp artifacts (all are gitignored); every tracked file is source code, documentation, or validation evidence. Per MASTER TASK rules 1–5, preservation is preferred. The cleanup manifest classifies every file and records "PRESERVE" as the proposed action for all 343 files; 9 files are flagged "Duplicate / superseded" (handover cpp snapshot, PNG plot renders, multi-format benchmark renderings) but retained because they are evidence and their removal is not high-confidence-safe.
 - **Changed files (cleanup branch `audit/synopsis-compliance-cleanup-2026-12-16`):**
@@ -511,4 +511,4 @@ No false precision claimed; these are judgement scores grounded in the requireme
 
 **Deliverable artifacts:** 17 files in `final_Project/PROJECT_SYNOPSIS_COMPLIANCE_AUDIT/` (commit `112e2d8`): executive summary, requirements matrix, verification report, dataset/HPC/GPU/ML/dashboard/performance/correctness/reproducibility audits, issue register, remediation plan, architecture, submission readiness, final project status JSON, evidence log.
 
-**Git:** HEAD = `112e2d8` = `origin/main`; working tree clean except untracked `report.md` (this report, not yet committed).
+**Git:** HEAD = `2b440c4` = `origin/audit/synopsis-compliance-cleanup-2026-12-16`; working tree clean; `report.md` committed on the audit branch (not merged into `main`).
