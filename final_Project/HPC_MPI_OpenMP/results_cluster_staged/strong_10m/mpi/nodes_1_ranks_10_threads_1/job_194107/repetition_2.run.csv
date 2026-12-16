@@ -1,0 +1,2 @@
+job_id,workload_tier,mode,nodes,allocated_cores,ranks,threads_per_rank,repetition,wrapper_wall_seconds,exit_code,parity_report,metrics
+194107,strong_10m,mpi,1,10,10,1,2,0.663382,0,/home/amitkumar/hpc_cluster/cluster_stage_minimal/results_cluster_staged/strong_10m/mpi/nodes_1_ranks_10_threads_1/job_194107/repetition_2.parity.json,/home/amitkumar/hpc_cluster/cluster_stage_minimal/results_cluster_staged/strong_10m/mpi/nodes_1_ranks_10_threads_1/job_194107/repetition_2.metrics.csv

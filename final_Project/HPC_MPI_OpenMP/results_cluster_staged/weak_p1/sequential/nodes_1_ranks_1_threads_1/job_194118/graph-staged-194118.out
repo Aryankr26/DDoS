@@ -1,0 +1,29 @@
+==========================================
+SLURM_CLUSTER_NAME = paramrudra
+SLURM_ARRAY_JOB_ID = 
+SLURM_ARRAY_TASK_ID = 
+SLURM_ARRAY_TASK_COUNT = 
+SLURM_ARRAY_TASK_MAX = 
+SLURM_ARRAY_TASK_MIN = 
+SLURM_JOB_ACCOUNT = cdacd
+SLURM_JOB_ID = 194118
+SLURM_JOB_NAME = graph-staged
+SLURM_JOB_NODELIST = rdcn20
+SLURM_JOB_USER = amitkumar
+SLURM_JOB_UID = 56311
+SLURM_JOB_PARTITION = cpu
+SLURM_TASK_PID = 1166262
+SLURM_SUBMIT_DIR = /home/amitkumar/hpc_cluster/cluster_stage_minimal
+SLURM_CPUS_ON_NODE = 1
+SLURM_NTASKS = 1
+SLURM_TASK_PID = 1166262
+==========================================
+RUN_RESULT mode=sequential threads=1 schedule=static all_windows=1305 valid_windows=398 invalid_windows=907 eligible_flows=1023558 all_input_flows=10003107 manifest_seconds=0.0036837 input_read_worker_seconds=0.0151422 graph_build_worker_seconds=0.0862233 feature_extraction_worker_seconds=0.000664894 processing_wall_seconds=0.108456 output_write_seconds=0.00354683 edge_export_seconds=1.08e-07 total_wall_seconds=0.115945 flows_per_second=8.82794e+06 windows_per_second=3432.65 skipped_invalid_flows=8979549 peak_rss_bytes=9756672 output=/home/amitkumar/hpc_cluster/cluster_stage_minimal/results_cluster_staged/weak_p1/sequential/nodes_1_ranks_1_threads_1/job_194118/repetition_1.features.csv
+PASS rows=398 features_per_row=11940 max_abs_float_error=0.0
+STAGED_RUN job_id=194118 tier=weak_p1 mode=sequential nodes=1 cores=1 ranks=1 threads=1 rep=1 wrapper_wall=0.207740 exit=0
+RUN_RESULT mode=sequential threads=1 schedule=static all_windows=1305 valid_windows=398 invalid_windows=907 eligible_flows=1023558 all_input_flows=10003107 manifest_seconds=0.00317854 input_read_worker_seconds=0.0104163 graph_build_worker_seconds=0.0858809 feature_extraction_worker_seconds=0.000651658 processing_wall_seconds=0.103094 output_write_seconds=0.00390663 edge_export_seconds=1.57e-07 total_wall_seconds=0.11023 flows_per_second=9.28562e+06 windows_per_second=3610.62 skipped_invalid_flows=8979549 peak_rss_bytes=9924608 output=/home/amitkumar/hpc_cluster/cluster_stage_minimal/results_cluster_staged/weak_p1/sequential/nodes_1_ranks_1_threads_1/job_194118/repetition_2.features.csv
+PASS rows=398 features_per_row=11940 max_abs_float_error=0.0
+STAGED_RUN job_id=194118 tier=weak_p1 mode=sequential nodes=1 cores=1 ranks=1 threads=1 rep=2 wrapper_wall=0.182683 exit=0
+RUN_RESULT mode=sequential threads=1 schedule=static all_windows=1305 valid_windows=398 invalid_windows=907 eligible_flows=1023558 all_input_flows=10003107 manifest_seconds=0.00287274 input_read_worker_seconds=0.0103181 graph_build_worker_seconds=0.0864543 feature_extraction_worker_seconds=0.000696674 processing_wall_seconds=0.103851 output_write_seconds=0.00347568 edge_export_seconds=1.16e-07 total_wall_seconds=0.110345 flows_per_second=9.27602e+06 windows_per_second=3606.89 skipped_invalid_flows=8979549 peak_rss_bytes=9711616 output=/home/amitkumar/hpc_cluster/cluster_stage_minimal/results_cluster_staged/weak_p1/sequential/nodes_1_ranks_1_threads_1/job_194118/repetition_3.features.csv
+PASS rows=398 features_per_row=11940 max_abs_float_error=0.0
+STAGED_RUN job_id=194118 tier=weak_p1 mode=sequential nodes=1 cores=1 ranks=1 threads=1 rep=3 wrapper_wall=0.180997 exit=0

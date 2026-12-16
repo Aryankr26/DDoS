@@ -1,0 +1,2 @@
+mode,ranks,threads,schedule,all_windows,valid_windows,invalid_windows,eligible_flows,all_input_flows,read_worker_seconds,graph_build_worker_seconds,feature_worker_seconds,processing_wall_seconds,mpi_communication_seconds,max_rank_wall_seconds,output_write_seconds,total_wall_seconds,flows_per_second,windows_per_second,peak_rss_bytes,phase_measurement_scope
+openmp,1,10,static,1305,1305,0,10003107,10003107,0.216554251,0.971543996,0.002371467,0.135258363,0,0.135258363,0.006417217,0.145261468,68862769.58,8983.800164,152211456,worker_sums_plus_elapsed_wall

@@ -1,0 +1,2 @@
+job_id,workload_tier,mode,nodes,allocated_cores,ranks,threads_per_rank,repetition,wrapper_wall_seconds,exit_code,parity_report,metrics
+194049,rep_500k,hybrid,1,4,2,2,3,0.526822,0,/home/amitkumar/hpc_cluster/cluster_stage_minimal/results_cluster_staged/rep_500k/hybrid/nodes_1_ranks_2_threads_2/job_194049/repetition_3.parity.json,/home/amitkumar/hpc_cluster/cluster_stage_minimal/results_cluster_staged/rep_500k/hybrid/nodes_1_ranks_2_threads_2/job_194049/repetition_3.metrics.csv

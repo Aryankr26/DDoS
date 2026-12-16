@@ -1,0 +1,19 @@
+job_id=194136
+hostname=rdcn20
+nodelist=rdcn20
+nodes=1 ntasks=10 cpus_per_task=1
+mode=mpi workload_tier=weak_p10
+root=/home/amitkumar/hpc_cluster/cluster_stage_minimal stage_dir=/home/amitkumar/hpc_cluster/cluster_stage_minimal/cluster_stage_minimal
+CPU(s):              48
+On-line CPU(s) list: 0-47
+Thread(s) per core:  1
+Core(s) per socket:  24
+Socket(s):           2
+Model name:          Intel(R) Xeon(R) Gold 6240R CPU @ 2.40GHz
+NUMA node0 CPU(s):   0-23
+NUMA node1 CPU(s):   24-47
+g++ (GCC) 12.3.0
+mpirun (Open MPI) 4.1.5
+5be16160b2e657e96e2d74445ebf06e585353ed2f5f46a8726e58c029c7c1bf6  /home/amitkumar/hpc_cluster/cluster_stage_minimal/bin/graph_processor_mpi
+ff56a7ceadb912452d031ef694faec5327cc9dad205814d6a2cf571260071221  /home/amitkumar/hpc_cluster/cluster_stage_minimal/cluster_stage_minimal/strong_10m.flows.bin
+66a67159b7e6b7efdd65bcf4eb20982d3477c126a01f33744019210f1fc13d81  /home/amitkumar/hpc_cluster/cluster_stage_minimal/cluster_stage_minimal/weak_p10.windows.csv

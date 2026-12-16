@@ -1,0 +1,29 @@
+==========================================
+SLURM_CLUSTER_NAME = paramrudra
+SLURM_ARRAY_JOB_ID = 
+SLURM_ARRAY_TASK_ID = 
+SLURM_ARRAY_TASK_COUNT = 
+SLURM_ARRAY_TASK_MAX = 
+SLURM_ARRAY_TASK_MIN = 
+SLURM_JOB_ACCOUNT = cdacd
+SLURM_JOB_ID = 194045
+SLURM_JOB_NAME = graph-staged
+SLURM_JOB_NODELIST = rdcn20
+SLURM_JOB_USER = amitkumar
+SLURM_JOB_UID = 56311
+SLURM_JOB_PARTITION = cpu
+SLURM_TASK_PID = 1161537
+SLURM_SUBMIT_DIR = /home/amitkumar/hpc_cluster/cluster_stage_minimal
+SLURM_CPUS_ON_NODE = 2
+SLURM_NTASKS = 1
+SLURM_TASK_PID = 1161537
+==========================================
+RUN_RESULT mode=openmp threads=2 schedule=static all_windows=56 valid_windows=56 invalid_windows=0 eligible_flows=500911 all_input_flows=500911 manifest_seconds=0.00115306 input_read_worker_seconds=0.0096805 graph_build_worker_seconds=0.0477686 feature_extraction_worker_seconds=0.000129334 processing_wall_seconds=0.0318636 output_write_seconds=0.00266427 edge_export_seconds=2.9e-08 total_wall_seconds=0.0359835 flows_per_second=1.39206e+07 windows_per_second=1556.27 skipped_invalid_flows=0 peak_rss_bytes=13971456 output=/home/amitkumar/hpc_cluster/cluster_stage_minimal/results_cluster_staged/rep_500k/openmp/nodes_1_ranks_1_threads_2/job_194045/repetition_1.features.csv
+PASS rows=56 features_per_row=1680 max_abs_float_error=0.0
+STAGED_RUN job_id=194045 tier=rep_500k mode=openmp nodes=1 cores=2 ranks=1 threads=2 rep=1 wrapper_wall=0.126749 exit=0
+RUN_RESULT mode=openmp threads=2 schedule=static all_windows=56 valid_windows=56 invalid_windows=0 eligible_flows=500911 all_input_flows=500911 manifest_seconds=0.000551465 input_read_worker_seconds=0.00719254 graph_build_worker_seconds=0.0482734 feature_extraction_worker_seconds=0.000119779 processing_wall_seconds=0.0306821 output_write_seconds=0.0025823 edge_export_seconds=2.8e-08 total_wall_seconds=0.0338399 flows_per_second=1.48024e+07 windows_per_second=1654.85 skipped_invalid_flows=0 peak_rss_bytes=13873152 output=/home/amitkumar/hpc_cluster/cluster_stage_minimal/results_cluster_staged/rep_500k/openmp/nodes_1_ranks_1_threads_2/job_194045/repetition_2.features.csv
+PASS rows=56 features_per_row=1680 max_abs_float_error=0.0
+STAGED_RUN job_id=194045 tier=rep_500k mode=openmp nodes=1 cores=2 ranks=1 threads=2 rep=2 wrapper_wall=0.116670 exit=0
+RUN_RESULT mode=openmp threads=2 schedule=static all_windows=56 valid_windows=56 invalid_windows=0 eligible_flows=500911 all_input_flows=500911 manifest_seconds=0.000401079 input_read_worker_seconds=0.00695305 graph_build_worker_seconds=0.0477385 feature_extraction_worker_seconds=0.000113448 processing_wall_seconds=0.0301384 output_write_seconds=0.00263715 edge_export_seconds=5.9e-08 total_wall_seconds=0.0331942 flows_per_second=1.50903e+07 windows_per_second=1687.04 skipped_invalid_flows=0 peak_rss_bytes=13918208 output=/home/amitkumar/hpc_cluster/cluster_stage_minimal/results_cluster_staged/rep_500k/openmp/nodes_1_ranks_1_threads_2/job_194045/repetition_3.features.csv
+PASS rows=56 features_per_row=1680 max_abs_float_error=0.0
+STAGED_RUN job_id=194045 tier=rep_500k mode=openmp nodes=1 cores=2 ranks=1 threads=2 rep=3 wrapper_wall=0.118328 exit=0

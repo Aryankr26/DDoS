@@ -1,0 +1,91 @@
+timestamp	config_id	suite	tier	mode	nodes	ranks	threads	cores	job_id	status	detail
+2026-12-16T15:32:51+05:30	rep500k_seq_1x1	correctness_500k	rep_500k	sequential	1	1	1	1	194041	PRESERVED_COMPLETED	/home/amitkumar/hpc_cluster/cluster_stage_minimal/results_cluster_staged/rep_500k/sequential/nodes_1_ranks_1_threads_1/job_194041
+2026-12-16T15:32:51+05:30	rep500k_omp_1x4	correctness_500k	rep_500k	openmp	1	1	4	4	DRYRUN	TEST_ONLY_OK	sbatch: Job 194066 to start at 2026-12-16T15:37:51 using 4 processors on nodes rdcn20 in partition cpu
+2026-12-16T15:32:51+05:30	rep500k_mpi_4x1	correctness_500k	rep_500k	mpi	1	4	1	4	DRYRUN	TEST_ONLY_OK	sbatch: Job 194067 to start at 2026-12-16T15:37:51 using 4 processors on nodes rdcn20 in partition cpu
+2026-12-16T15:32:51+05:30	rep500k_hyb_2x2	correctness_500k	rep_500k	hybrid	1	2	2	4	194049	PRESERVED_COMPLETED	/home/amitkumar/hpc_cluster/cluster_stage_minimal/results_cluster_staged/rep_500k/hybrid/nodes_1_ranks_2_threads_2/job_194049
+2026-12-16T15:32:51+05:30	strong10m_seq_1x1	strong_10m	strong_10m	sequential	1	1	1	1	194053	PRESERVED_COMPLETED	/home/amitkumar/hpc_cluster/cluster_stage_minimal/results_cluster_staged/strong_10m/sequential/nodes_1_ranks_1_threads_1/job_194053
+2026-12-16T15:32:51+05:30	strong10m_omp_1x2	strong_10m	strong_10m	openmp	1	1	2	2	194055	PRESERVED_COMPLETED	/home/amitkumar/hpc_cluster/cluster_stage_minimal/results_cluster_staged/strong_10m/openmp/nodes_1_ranks_1_threads_2/job_194055
+2026-12-16T15:32:52+05:30	strong10m_omp_1x4	strong_10m	strong_10m	openmp	1	1	4	4	194058	PRESERVED_COMPLETED	/home/amitkumar/hpc_cluster/cluster_stage_minimal/results_cluster_staged/strong_10m/openmp/nodes_1_ranks_1_threads_4/job_194058
+2026-12-16T15:32:52+05:30	strong10m_omp_1x6	strong_10m	strong_10m	openmp	1	1	6	6	194061	PRESERVED_COMPLETED	/home/amitkumar/hpc_cluster/cluster_stage_minimal/results_cluster_staged/strong_10m/openmp/nodes_1_ranks_1_threads_6/job_194061
+2026-12-16T15:32:52+05:30	strong10m_omp_1x8	strong_10m	strong_10m	openmp	1	1	8	8	DRYRUN	TEST_ONLY_OK	sbatch: Job 194068 to start at 2026-12-16T15:37:52 using 8 processors on nodes rdcn20 in partition cpu
+2026-12-16T15:32:52+05:30	strong10m_omp_1x10	strong_10m	strong_10m	openmp	1	1	10	10	DRYRUN	TEST_ONLY_OK	sbatch: Job 194069 to start at 2026-12-16T15:37:52 using 10 processors on nodes rdcn20 in partition cpu
+2026-12-16T15:32:52+05:30	strong10m_mpi_2x1	strong_10m	strong_10m	mpi	1	2	1	2	DRYRUN	TEST_ONLY_OK	sbatch: Job 194070 to start at 2026-12-16T15:37:52 using 2 processors on nodes rdcn20 in partition cpu
+2026-12-16T15:32:52+05:30	strong10m_mpi_4x1	strong_10m	strong_10m	mpi	1	4	1	4	DRYRUN	TEST_ONLY_OK	sbatch: Job 194071 to start at 2026-12-16T15:37:52 using 4 processors on nodes rdcn20 in partition cpu
+2026-12-16T15:32:52+05:30	strong10m_mpi_8x1	strong_10m	strong_10m	mpi	1	8	1	8	DRYRUN	TEST_ONLY_OK	sbatch: Job 194072 to start at 2026-12-16T15:37:52 using 8 processors on nodes rdcn20 in partition cpu
+2026-12-16T15:32:52+05:30	strong10m_mpi_10x1	strong_10m	strong_10m	mpi	1	10	1	10	DRYRUN	TEST_ONLY_OK	sbatch: Job 194073 to start at 2026-12-16T15:37:52 using 10 processors on nodes rdcn20 in partition cpu
+2026-12-16T15:32:52+05:30	strong10m_hyb_2x2	strong_10m	strong_10m	hybrid	1	2	2	4	DRYRUN	TEST_ONLY_OK	sbatch: Job 194074 to start at 2026-12-16T15:37:52 using 4 processors on nodes rdcn20 in partition cpu
+2026-12-16T15:32:52+05:30	strong10m_hyb_2x4	strong_10m	strong_10m	hybrid	1	2	4	8	DRYRUN	TEST_ONLY_OK	sbatch: Job 194075 to start at 2026-12-16T15:37:52 using 8 processors on nodes rdcn20 in partition cpu
+2026-12-16T15:32:52+05:30	strong10m_hyb_4x2	strong_10m	strong_10m	hybrid	1	4	2	8	DRYRUN	TEST_ONLY_OK	sbatch: Job 194076 to start at 2026-12-16T15:37:52 using 8 processors on nodes rdcn20 in partition cpu
+2026-12-16T15:32:52+05:30	strong10m_hyb_2x5	strong_10m	strong_10m	hybrid	1	2	5	10	DRYRUN	TEST_ONLY_OK	sbatch: Job 194077 to start at 2026-12-16T15:37:52 using 10 processors on nodes rdcn20 in partition cpu
+2026-12-16T15:32:52+05:30	weak_seq_p1	weak_scaling	weak_p1	sequential	1	1	1	1	DRYRUN	TEST_ONLY_OK	sbatch: Job 194078 to start at 2026-12-16T15:37:52 using 1 processors on nodes rdcn20 in partition cpu
+2026-12-16T15:32:52+05:30	weak_omp_p2	weak_scaling	weak_p2	openmp	1	1	2	2	DRYRUN	TEST_ONLY_OK	sbatch: Job 194079 to start at 2026-12-16T15:37:52 using 2 processors on nodes rdcn20 in partition cpu
+2026-12-16T15:32:52+05:30	weak_omp_p4	weak_scaling	weak_p4	openmp	1	1	4	4	DRYRUN	TEST_ONLY_OK	sbatch: Job 194080 to start at 2026-12-16T15:37:52 using 4 processors on nodes rdcn20 in partition cpu
+2026-12-16T15:32:52+05:30	weak_omp_p6	weak_scaling	weak_p6	openmp	1	1	6	6	DRYRUN	TEST_ONLY_OK	sbatch: Job 194081 to start at 2026-12-16T15:37:52 using 6 processors on nodes rdcn20 in partition cpu
+2026-12-16T15:32:52+05:30	weak_omp_p8	weak_scaling	weak_p8	openmp	1	1	8	8	DRYRUN	TEST_ONLY_OK	sbatch: Job 194082 to start at 2026-12-16T15:37:52 using 8 processors on nodes rdcn20 in partition cpu
+2026-12-16T15:32:52+05:30	weak_omp_p10	weak_scaling	weak_p10	openmp	1	1	10	10	DRYRUN	TEST_ONLY_OK	sbatch: Job 194083 to start at 2026-12-16T15:37:52 using 10 processors on nodes rdcn20 in partition cpu
+2026-12-16T15:32:52+05:30	weak_mpi_p2	weak_scaling	weak_p2	mpi	1	2	1	2	DRYRUN	TEST_ONLY_OK	sbatch: Job 194084 to start at 2026-12-16T15:37:52 using 2 processors on nodes rdcn20 in partition cpu
+2026-12-16T15:32:52+05:30	weak_mpi_p4	weak_scaling	weak_p4	mpi	1	4	1	4	DRYRUN	TEST_ONLY_OK	sbatch: Job 194085 to start at 2026-12-16T15:37:52 using 4 processors on nodes rdcn20 in partition cpu
+2026-12-16T15:32:52+05:30	weak_mpi_p8	weak_scaling	weak_p8	mpi	1	8	1	8	DRYRUN	TEST_ONLY_OK	sbatch: Job 194086 to start at 2026-12-16T15:37:52 using 8 processors on nodes rdcn20 in partition cpu
+2026-12-16T15:32:52+05:30	weak_mpi_p10	weak_scaling	weak_p10	mpi	1	10	1	10	DRYRUN	TEST_ONLY_OK	sbatch: Job 194087 to start at 2026-12-16T15:37:52 using 10 processors on nodes rdcn20 in partition cpu
+2026-12-16T15:32:52+05:30	weak_hyb_p4_2x2	weak_scaling	weak_p4	hybrid	1	2	2	4	DRYRUN	TEST_ONLY_OK	sbatch: Job 194088 to start at 2026-12-16T15:37:52 using 4 processors on nodes rdcn20 in partition cpu
+2026-12-16T15:32:52+05:30	weak_hyb_p8_2x4	weak_scaling	weak_p8	hybrid	1	2	4	8	DRYRUN	TEST_ONLY_OK	sbatch: Job 194089 to start at 2026-12-16T15:37:52 using 8 processors on nodes rdcn20 in partition cpu
+2026-12-16T15:32:52+05:30	weak_hyb_p8_4x2	weak_scaling	weak_p8	hybrid	1	4	2	8	DRYRUN	TEST_ONLY_OK	sbatch: Job 194090 to start at 2026-12-16T15:37:52 using 8 processors on nodes rdcn20 in partition cpu
+2026-12-16T15:32:52+05:30	weak_hyb_p10_2x5	weak_scaling	weak_p10	hybrid	1	2	5	10	DRYRUN	TEST_ONLY_OK	sbatch: Job 194091 to start at 2026-12-16T15:37:52 using 10 processors on nodes rdcn20 in partition cpu
+2026-12-16T15:32:58+05:30	rep500k_seq_1x1	correctness_500k	rep_500k	sequential	1	1	1	1	194041	PRESERVED_COMPLETED	/home/amitkumar/hpc_cluster/cluster_stage_minimal/results_cluster_staged/rep_500k/sequential/nodes_1_ranks_1_threads_1/job_194041
+2026-12-16T15:32:58+05:30	rep500k_omp_1x4	correctness_500k	rep_500k	openmp	1	1	4	4	194093	SUBMITTED	squeue polling started
+2026-12-16T15:33:04+05:30	rep500k_omp_1x4	correctness_500k	rep_500k	openmp	1	1	4	4	194093	COMPLETED	MaxRSS=
+2026-12-16T15:33:04+05:30	rep500k_mpi_4x1	correctness_500k	rep_500k	mpi	1	4	1	4	194095	SUBMITTED	squeue polling started
+2026-12-16T15:33:14+05:30	rep500k_mpi_4x1	correctness_500k	rep_500k	mpi	1	4	1	4	194095	COMPLETED	MaxRSS=
+2026-12-16T15:33:14+05:30	rep500k_hyb_2x2	correctness_500k	rep_500k	hybrid	1	2	2	4	194049	PRESERVED_COMPLETED	/home/amitkumar/hpc_cluster/cluster_stage_minimal/results_cluster_staged/rep_500k/hybrid/nodes_1_ranks_2_threads_2/job_194049
+2026-12-16T15:33:14+05:30	strong10m_seq_1x1	strong_10m	strong_10m	sequential	1	1	1	1	194053	PRESERVED_COMPLETED	/home/amitkumar/hpc_cluster/cluster_stage_minimal/results_cluster_staged/strong_10m/sequential/nodes_1_ranks_1_threads_1/job_194053
+2026-12-16T15:33:14+05:30	strong10m_omp_1x2	strong_10m	strong_10m	openmp	1	1	2	2	194055	PRESERVED_COMPLETED	/home/amitkumar/hpc_cluster/cluster_stage_minimal/results_cluster_staged/strong_10m/openmp/nodes_1_ranks_1_threads_2/job_194055
+2026-12-16T15:33:14+05:30	strong10m_omp_1x4	strong_10m	strong_10m	openmp	1	1	4	4	194058	PRESERVED_COMPLETED	/home/amitkumar/hpc_cluster/cluster_stage_minimal/results_cluster_staged/strong_10m/openmp/nodes_1_ranks_1_threads_4/job_194058
+2026-12-16T15:33:14+05:30	strong10m_omp_1x6	strong_10m	strong_10m	openmp	1	1	6	6	194061	PRESERVED_COMPLETED	/home/amitkumar/hpc_cluster/cluster_stage_minimal/results_cluster_staged/strong_10m/openmp/nodes_1_ranks_1_threads_6/job_194061
+2026-12-16T15:33:14+05:30	strong10m_omp_1x8	strong_10m	strong_10m	openmp	1	1	8	8	194097	SUBMITTED	squeue polling started
+2026-12-16T15:33:24+05:30	strong10m_omp_1x8	strong_10m	strong_10m	openmp	1	1	8	8	194097	COMPLETED	MaxRSS=
+2026-12-16T15:33:24+05:30	strong10m_omp_1x10	strong_10m	strong_10m	openmp	1	1	10	10	194099	SUBMITTED	squeue polling started
+2026-12-16T15:33:29+05:30	strong10m_omp_1x10	strong_10m	strong_10m	openmp	1	1	10	10	194099	COMPLETED	MaxRSS=
+2026-12-16T15:33:29+05:30	strong10m_mpi_2x1	strong_10m	strong_10m	mpi	1	2	1	2	194101	SUBMITTED	squeue polling started
+2026-12-16T15:33:39+05:30	strong10m_mpi_2x1	strong_10m	strong_10m	mpi	1	2	1	2	194101	COMPLETED	MaxRSS=
+2026-12-16T15:33:40+05:30	strong10m_mpi_4x1	strong_10m	strong_10m	mpi	1	4	1	4	194103	SUBMITTED	squeue polling started
+2026-12-16T15:33:50+05:30	strong10m_mpi_4x1	strong_10m	strong_10m	mpi	1	4	1	4	194103	COMPLETED	MaxRSS=
+2026-12-16T15:33:50+05:30	strong10m_mpi_8x1	strong_10m	strong_10m	mpi	1	8	1	8	194105	SUBMITTED	squeue polling started
+2026-12-16T15:34:00+05:30	strong10m_mpi_8x1	strong_10m	strong_10m	mpi	1	8	1	8	194105	COMPLETED	MaxRSS=
+2026-12-16T15:34:00+05:30	strong10m_mpi_10x1	strong_10m	strong_10m	mpi	1	10	1	10	194107	SUBMITTED	squeue polling started
+2026-12-16T15:34:10+05:30	strong10m_mpi_10x1	strong_10m	strong_10m	mpi	1	10	1	10	194107	COMPLETED	MaxRSS=
+2026-12-16T15:34:10+05:30	strong10m_hyb_2x2	strong_10m	strong_10m	hybrid	1	2	2	4	194109	SUBMITTED	squeue polling started
+2026-12-16T15:34:20+05:30	strong10m_hyb_2x2	strong_10m	strong_10m	hybrid	1	2	2	4	194109	COMPLETED	MaxRSS=
+2026-12-16T15:34:20+05:30	strong10m_hyb_2x4	strong_10m	strong_10m	hybrid	1	2	4	8	194111	SUBMITTED	squeue polling started
+2026-12-16T15:34:30+05:30	strong10m_hyb_2x4	strong_10m	strong_10m	hybrid	1	2	4	8	194111	COMPLETED	MaxRSS=
+2026-12-16T15:34:31+05:30	strong10m_hyb_4x2	strong_10m	strong_10m	hybrid	1	4	2	8	194114	SUBMITTED	squeue polling started
+2026-12-16T15:34:41+05:30	strong10m_hyb_4x2	strong_10m	strong_10m	hybrid	1	4	2	8	194114	COMPLETED	MaxRSS=
+2026-12-16T15:34:41+05:30	strong10m_hyb_2x5	strong_10m	strong_10m	hybrid	1	2	5	10	194116	SUBMITTED	squeue polling started
+2026-12-16T15:34:51+05:30	strong10m_hyb_2x5	strong_10m	strong_10m	hybrid	1	2	5	10	194116	COMPLETED	MaxRSS=
+2026-12-16T15:34:51+05:30	weak_seq_p1	weak_scaling	weak_p1	sequential	1	1	1	1	194118	SUBMITTED	squeue polling started
+2026-12-16T15:34:56+05:30	weak_seq_p1	weak_scaling	weak_p1	sequential	1	1	1	1	194118	COMPLETED	MaxRSS=
+2026-12-16T15:34:56+05:30	weak_omp_p2	weak_scaling	weak_p2	openmp	1	1	2	2	194120	SUBMITTED	squeue polling started
+2026-12-16T15:35:01+05:30	weak_omp_p2	weak_scaling	weak_p2	openmp	1	1	2	2	194120	COMPLETED	MaxRSS=
+2026-12-16T15:35:01+05:30	weak_omp_p4	weak_scaling	weak_p4	openmp	1	1	4	4	194122	SUBMITTED	squeue polling started
+2026-12-16T15:35:06+05:30	weak_omp_p4	weak_scaling	weak_p4	openmp	1	1	4	4	194122	COMPLETED	MaxRSS=
+2026-12-16T15:35:06+05:30	weak_omp_p6	weak_scaling	weak_p6	openmp	1	1	6	6	194124	SUBMITTED	squeue polling started
+2026-12-16T15:35:12+05:30	weak_omp_p6	weak_scaling	weak_p6	openmp	1	1	6	6	194124	COMPLETED	MaxRSS=
+2026-12-16T15:35:12+05:30	weak_omp_p8	weak_scaling	weak_p8	openmp	1	1	8	8	194126	SUBMITTED	squeue polling started
+2026-12-16T15:35:22+05:30	weak_omp_p8	weak_scaling	weak_p8	openmp	1	1	8	8	194126	COMPLETED	MaxRSS=
+2026-12-16T15:35:22+05:30	weak_omp_p10	weak_scaling	weak_p10	openmp	1	1	10	10	194128	SUBMITTED	squeue polling started
+2026-12-16T15:35:32+05:30	weak_omp_p10	weak_scaling	weak_p10	openmp	1	1	10	10	194128	COMPLETED	MaxRSS=
+2026-12-16T15:35:32+05:30	weak_mpi_p2	weak_scaling	weak_p2	mpi	1	2	1	2	194130	SUBMITTED	squeue polling started
+2026-12-16T15:35:42+05:30	weak_mpi_p2	weak_scaling	weak_p2	mpi	1	2	1	2	194130	COMPLETED	MaxRSS=
+2026-12-16T15:35:42+05:30	weak_mpi_p4	weak_scaling	weak_p4	mpi	1	4	1	4	194132	SUBMITTED	squeue polling started
+2026-12-16T15:35:52+05:30	weak_mpi_p4	weak_scaling	weak_p4	mpi	1	4	1	4	194132	COMPLETED	MaxRSS=
+2026-12-16T15:35:52+05:30	weak_mpi_p8	weak_scaling	weak_p8	mpi	1	8	1	8	194134	SUBMITTED	squeue polling started
+2026-12-16T15:36:03+05:30	weak_mpi_p8	weak_scaling	weak_p8	mpi	1	8	1	8	194134	COMPLETED	MaxRSS=
+2026-12-16T15:36:03+05:30	weak_mpi_p10	weak_scaling	weak_p10	mpi	1	10	1	10	194136	SUBMITTED	squeue polling started
+2026-12-16T15:36:13+05:30	weak_mpi_p10	weak_scaling	weak_p10	mpi	1	10	1	10	194136	COMPLETED	MaxRSS=
+2026-12-16T15:36:13+05:30	weak_hyb_p4_2x2	weak_scaling	weak_p4	hybrid	1	2	2	4	194138	SUBMITTED	squeue polling started
+2026-12-16T15:36:23+05:30	weak_hyb_p4_2x2	weak_scaling	weak_p4	hybrid	1	2	2	4	194138	COMPLETED	MaxRSS=
+2026-12-16T15:36:23+05:30	weak_hyb_p8_2x4	weak_scaling	weak_p8	hybrid	1	2	4	8	194140	SUBMITTED	squeue polling started
+2026-12-16T15:36:33+05:30	weak_hyb_p8_2x4	weak_scaling	weak_p8	hybrid	1	2	4	8	194140	COMPLETED	MaxRSS=
+2026-12-16T15:36:33+05:30	weak_hyb_p8_4x2	weak_scaling	weak_p8	hybrid	1	4	2	8	194142	SUBMITTED	squeue polling started
+2026-12-16T15:36:43+05:30	weak_hyb_p8_4x2	weak_scaling	weak_p8	hybrid	1	4	2	8	194142	COMPLETED	MaxRSS=
+2026-12-16T15:36:43+05:30	weak_hyb_p10_2x5	weak_scaling	weak_p10	hybrid	1	2	5	10	194144	SUBMITTED	squeue polling started
+2026-12-16T15:36:54+05:30	weak_hyb_p10_2x5	weak_scaling	weak_p10	hybrid	1	2	5	10	194144	COMPLETED	MaxRSS=

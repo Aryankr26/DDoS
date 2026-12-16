@@ -1,0 +1,2 @@
+mode,ranks,threads,schedule,all_windows,valid_windows,invalid_windows,eligible_flows,all_input_flows,read_worker_seconds,graph_build_worker_seconds,feature_worker_seconds,processing_wall_seconds,mpi_communication_seconds,max_rank_wall_seconds,output_write_seconds,total_wall_seconds,flows_per_second,windows_per_second,peak_rss_bytes,phase_measurement_scope
+hybrid,2,4,static,1305,1305,0,10003107,10003107,0.070616463,0.473963383,0.001173032,0.15695277,0.000481134,0.15695277,0.0085423,0.169033477,59178259.7,7720.364174,207499264,worker_sums_plus_elapsed_wall

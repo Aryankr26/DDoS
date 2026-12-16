@@ -1,0 +1,11 @@
+{
+  "expected": "/home/amitkumar/hpc_cluster/cluster_stage_minimal/cluster_stage_minimal/strong_10m.reference.features.csv",
+  "actual": "/home/amitkumar/hpc_cluster/cluster_stage_minimal/results_cluster_staged/weak_p2/mpi/nodes_1_ranks_2_threads_1/job_194130/repetition_2.features.csv",
+  "rows": 471,
+  "subset_mode": true,
+  "features_compared_per_row": 14130,
+  "max_abs_float_error": 0.0,
+  "relative_tolerance": 1e-12,
+  "absolute_tolerance": 1e-12,
+  "status": "PASS"
+}

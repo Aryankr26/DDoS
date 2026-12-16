@@ -543,11 +543,11 @@ Following an interrupted OpenCode session, the uncommitted workspace was recover
 - `[PASS] streamlit_dashboard_5_panels`: all 5 panels rendered via `streamlit.testing.v1.AppTest` with zero exceptions.
 - `[PASS] slurm_script_syntax_and_limits`: all 6 SLURM scripts verified (LF line endings, `cdacd`/`chuk_delhi` resource caps, balanced control blocks; no local `bash` binary for `bash -n`).
 
-### 26.4 Updated Synopsis Compliance Matrix Tally (`02_SYNOPSIS_COMPLIANCE_MATRIX.csv`, 60 Rows)
-- **VERIFIED COMPLETE:** `46 / 60` (**76.7%**)
-- **PARTIALLY COMPLETE:** `11 / 60` (includes PyTorch CUDA MLP implemented/tested on CPU with A100 run pending, CPU/GPU utilisation, legacy GPU graph aggregation, notebook smoke defaults)
-- **IMPLEMENTED - SMOKE TEST VERIFIED:** `2 / 60` (MPI & Hybrid)
-- **BLOCKED:** `1 / 60` (PARAM Rudra cluster-scale MPI/Hybrid benchmarking due to `/home` storage exhaustion and non-writable `/scratch`)
+### 26.4 Updated Synopsis Compliance Matrix Tally (`02_SYNOPSIS_COMPLIANCE_MATRIX.csv`, 60 Rows — Updated After Cluster Campaign)
+- **VERIFIED COMPLETE:** `49 / 60` (**81.7%**) — (`R14` Pure MPI, `R15` Hybrid MPI+OpenMP, `R17` Multi-Mode CPU Timing Comparison promoted from smoke/partial to verified after 10M-flow single-node PARAM Rudra strong + weak scaling; `R48` & `R51` updated with `102/102` cluster evidence)
+- **PARTIALLY COMPLETE:** `11 / 60` (`R16` moved from `BLOCKED` to `PARTIALLY COMPLETE` — single-node 10M-flow scaling verified on `rdcn20`, while full `89.4M`-flow 3-split & multi-node cluster scaling remain unexecuted; plus PyTorch A100 CUDA `R23–R26`, CPU util `R22`, notebook defaults/repro `R52–R56`)
+- **IMPLEMENTED - SMOKE TEST VERIFIED:** `0 / 60`
+- **BLOCKED:** `0 / 60`
 - **NOT IMPLEMENTED:** `0 / 60`
 
 ### 26.5 PARAM Rudra Manual Cleanup & Execution Runbook
@@ -563,3 +563,34 @@ Prepared at `final_Project/HPC_MPI_OpenMP/reports/PARAM_RUDRA_CLEANUP_AND_RUNBOO
 4. **Hybrid `4x2` SLURM Script & Benchmark Matrix:** Added `slurm/run_hybrid_4x2.slurm` (LF line endings, `4` ranks × `2` threads = `8` CPUs `<= 10` limit) and `reports/PARAM_RUDRA_BENCHMARK_MATRIX.json`.
 5. **Frozen Canonical 30-Feature Outputs:** Froze the `62,300` valid-only 38-column (`8` metadata + `30` predictors) CSV and Zstd Parquet outputs under `final_Project/HPC_FINAL_HANDOVER_V2/01_ML_READY_DATA/` with tracked immutable SHA-256 manifest `reports/FROZEN_FEATURE_MANIFEST.json` and `reports/FROZEN_FEATURE_CHECKSUMS.sha256`.
 6. **Dedicated Pre-ML HPC Report:** Published `final_Project/HPC_MPI_OpenMP/reports/HPC_STAGE_COMPLETION_REPORT.md` covering all 14 required HPC sections. Local pre-ML HPC verification is complete; PARAM Rudra full/representative MPI, Hybrid, and weak-scaling cluster benchmarks remain **BLOCKED** by `/home` storage exhaustion (`1–5 MiB` free) and non-writable `/scratch`.
+
+---
+
+## 28. Storage-Minimal PARAM Rudra Staging & Weak-Scaling Preparation Addendum (2026-12-16)
+
+1. **Remote Cleanup & Hash Verification Manifest (`build_remote_cleanup_manifest.py`):** Verified exact byte counts and SHA-256 hashes for all `9` local CSVs under `D:\HPC\DDoS Dataset` (`15,533,594,390` bytes / `14.47 GiB`), writing `reports/local_representative_csv_hashes.json` and `reports/remote_cleanup_manifest.csv` so the user can verify 9/9 remote matches before conditionally reclaiming legacy `data/representative_subset` CSVs while preserving all `current_30_feature_smoke`, legacy logs, reports, and source files.
+2. **Compact `HPCFLOW1` Tiered Staging (`prepare_tiered_benchmarks.py`):** Generated `rep_500k` (`56` windows, `500,911` flows, `24,043,760` bytes) and `strong_10m` (`1,305` windows, `10,003,107` flows, `480,149,168` bytes) directly from `D:\HPC\DDoS_project_outputs\processed_full` via DuckDB without raw CSV intermediates, plus 6 weak-scaling manifests (`weak_p1..weak_p10`, `~1.0M` eligible flows/CPU) that reuse `strong_10m.flows.bin` with zero duplicated binary storage. Packed into `param_rudra_staged_bundle.tar.gz` (`35,708,651` bytes / `34.05 MiB` compressed; SHA-256 `85bd2e913033164e3dfa8a2b7877f023dcb388b6906b42f62e09c8a72e581968`) with all `12` staged checksums verified inside the tarball.
+3. **Parity & NetworkX Checks on Staged Tiers:** Local OpenMP runs on `rep_500k` (`1/2/4/6T`) and `strong_10m` (`4/6T`), subset parity on `weak_p4` via `compare_feature_outputs.py --allow-subset`, and independent NetworkX checks (`validate_features.py` on `56` `rep_500k` + `100` `strong_10m` windows) all passed (`0.0` float diff vs C++ references; `3.638e-12` max abs diff vs NetworkX).
+4. **Storage-Minimal Cluster Driver & Manual Runbook:** Added `slurm/run_staged_benchmark.slurm` (LF endings, `<= 10` CPU / `cdacd` / `chuk_delhi` enforcement, 3 repetitions, automated `compare_feature_outputs.py` parity + redundant output pruning) and `reports/PARAM_RUDRA_STORAGE_MINIMAL_GUIDE.md`. Cluster strong/weak speedup measurements remain **PENDING** manual execution and log return by the user.
+
+---
+
+## 29. Automated Cluster Controller, Job 194062 Diagnosis & Post-Processing Pipeline (2026-12-16)
+
+1. **Cluster User-Reported Progress (`rep_500k` & Partial `strong_10m`):** User verified `12/12` staged dataset checksums, `rep_500k` 4-mode correctness (`194041` Seq, `194045` OpenMP, `194047` MPI, `194049` Hybrid), and partial `strong_10m` scaling (`194053` Seq `1.0122s`, `194055` OpenMP 2T `0.5380s`/`1.88x`, `194058` OpenMP 4T `0.2956s`/`3.42x`, `194061` OpenMP 6T `0.2051s`/`4.94x`, all 3/3 parity PASS). Raw per-repetition `.metrics.csv`/`.parity.json`/`sacct` files remain on PARAM Rudra pending final archive retrieval.
+2. **Job `194062` (OpenMP 8T) Root Cause:** Submitting `cpus-per-task=8` with `CORE_COUNT=6` triggers the pre-execution guard in `run_staged_benchmark.slurm` (`exit 2`, `CORE_COUNT=6 != SLURM allocation (1 x 8 = 8)`) before `RESULT_DIR` creation. Updated `run_staged_benchmark.slurm` to auto-derive `CORE_COUNT` when omitted, fail strictly on explicit mismatch, and auto-detect `$ROOT/cluster_stage_minimal` vs `$ROOT` for `STAGE_DIR`.
+3. **Automated Resumable Controller (`scripts/run_cluster_benchmarks.sh`) & `17.1 KiB` Update Bundle:** Built a Python/Bash controller (`param_rudra_controller_bundle.tar.gz`, `17,476` bytes, SHA-256 `42ed3ea45dea55ba157cf8ef60d9a1a8900fc0567070ed208959cc9c3540d868`) enforcing `--dry-run-only`, `sbatch --test-only` gating, numeric `sbatch --parsable` capture, `squeue`/`sacct` polling, `194062` diagnosis capture, automatic preservation/skip of completed `3/3`-PASS configs, disk-space checks (`>= 50 MiB`), and clean failure/resume state tracking across Strong Scaling (`14` configs) + Weak Scaling (`14` configs, `weak_p1..weak_p10`) + optional multi-node tests (`--include-multinode`).
+4. **Weak-Scaling Workload Audit & Analyzer (`python/analyze_staged_cluster_results.py`):** Verified `weak_p1..weak_p10` hold `flows_per_cpu` within `-2.27%` (`1.024M` to `1.000M`) while `mean_flows_per_window` rises from `2,571.8` (`weak_p1`, `25.63%` DDoS) to `9,956.9` (`weak_p8`, `47.35%` DDoS) (`reports/cluster_analysis/HPC_WEAK_WORKLOAD_AUDIT.csv`). Pending final cluster archive return before publishing complete MPI/Hybrid/Weak speedup plots.
+
+---
+
+## 30. Verified PARAM Rudra Pre-ML Cluster Scaling & Parity Audit (2026-12-16)
+
+1. **Archive & Full 102-Row Inventory:** Extracted `results_cluster_staged.tar.gz` (`48,546` B, SHA-256 `2a31b30b631d7d405fe83bdc32ed80ddfd3a0eb6d5a195466e02372668829cf2`) into `final_Project/HPC_MPI_OpenMP/results_cluster_staged/`. Independent audit verified `34` completed single-node (`rdcn20`, `2x Xeon Gold 6240R`, `48` cores, GCC `12.3.0`, Open MPI `4.1.5`) jobs × `3` repetitions = `102` repetition rows (`0` failures, `102/102` parity `PASS` at `max_abs_float_error = 0.0`), `32` planned single-node matrix configs + `2` extra historical 2-CPU `rep_500k` runs (`194045`, `194047`), and confirmed job `194062` failed with `exit 2` (`CORE_COUNT=6 != 1 x 8`) and was rerun cleanly as `194097`.
+2. **Strong Scaling Results (`strong_10m`, 10,003,107 Flows, 1,305 Windows, Single Node `rdcn20`):**
+   - Sequential `1x1` (`194053`): mean `1.0122s`, median `0.9946s`, `10.06M` flows/s (median), `21.0 MiB` RSS.
+   - Best raw C++ E2E throughput: Pure MPI `10x1` (`194107`) at `0.1394s` mean / `0.1383s` median (**`7.26x`** mean / `7.19x` median E2E speedup, **`8.00x`** median kernel speedup, `72.32M` flows/s, LPT flow imbalance `0.0006%`), tied within `1.5%` by OpenMP `1x10` (`194099`: `0.1406s` mean / `0.1384s` median, `7.20x` mean / `7.19x` median) and Hybrid `2x5` (`194116`: `0.1415s` mean / `0.1388s` median, `7.15x` mean / `7.16x` median).
+   - Best single-node operational efficiency: OpenMP `1x10` uses **`6.0x` less aggregate RAM** (`148.4 MiB` total vs `887.3 MiB` `ranks * max_rank` bound in `mpi 10x1` and `420.5 MiB` in `hybrid 2x5`) and **`5.1x` lower SLURM/PMIx startup overhead** (`0.117s` vs `0.599s`, yielding `0.2577s` total wrapper wall vs `0.7388s` for `mpi 10x1`).
+3. **Weak Scaling Results (`weak_p1..weak_p10`, ~1.0M Flows/CPU, Single Node `rdcn20`):** `10`-CPU E2E weak efficiency is `80.1%` (OpenMP `1x10`, `0.1400s`), `79.8%` (MPI `10x1`, `0.1405s`), and `80.3%` (Hybrid `2x5`, `0.1397s`) relative to `weak_p1` (`0.1122s`), with composition biases explicitly documented (`weak_p8` window mean `9,956.9` flows and `47.35%` DDoS vs `weak_p1` `2,571.8` flows and `25.63%` DDoS, plus fixed `480 MB` binary cache footprint).
+4. **Explicit Scope Limitations:** All cluster measurements are single-node (`N=1`, `<= 10` CPUs). Multi-node (`nodes >= 2`) MPI/Hybrid runs and full `89.4M`-flow (`3`-split) cluster benchmarks were not executed.
+5. **Audited Artifacts:** `final_Project/HPC_MPI_OpenMP/reports/cluster_analysis/{HPC_BENCHMARK_MASTER_RESULTS.csv, HPC_CORRECTNESS_500K.csv, HPC_STRONG_SCALING.csv, HPC_WEAK_SCALING.csv, HPC_PARITY_SUMMARY.csv, HPC_WEAK_WORKLOAD_AUDIT.csv, HPC_PERFORMANCE_ANALYSIS.md, performance_plots/*.png,pdf}` and updated compliance matrix `02_SYNOPSIS_COMPLIANCE_MATRIX.csv` (`49/60` = `81.7%` VERIFIED COMPLETE, `0` BLOCKED).

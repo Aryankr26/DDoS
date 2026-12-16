@@ -1,0 +1,37 @@
+JobID               JobName  Partition   NNodes  AllocCPUS    Elapsed     MaxRSS      State ExitCode 
+------------ -------------- ---------- -------- ---------- ---------- ---------- ---------- -------- 
+194041         graph-staged        cpu        1          1   00:00:01             COMPLETED      0:0 
+194045         graph-staged        cpu        1          2   00:00:01             COMPLETED      0:0 
+194047         graph-staged        cpu        1          2   00:00:03             COMPLETED      0:0 
+194049         graph-staged        cpu        1          4   00:00:02             COMPLETED      0:0 
+194053         graph-staged        cpu        1          1   00:00:06             COMPLETED      0:0 
+194055         graph-staged        cpu        1          2   00:00:04             COMPLETED      0:0 
+194058         graph-staged        cpu        1          4   00:00:04             COMPLETED      0:0 
+194061         graph-staged        cpu        1          6   00:00:03             COMPLETED      0:0 
+194062         graph-staged        cpu        1          8   00:00:00                FAILED      2:0 
+194093         graph-staged        cpu        1          4   00:00:02             COMPLETED      0:0 
+194095         graph-staged        cpu        1          4   00:00:03             COMPLETED      0:0 
+194097         graph-staged        cpu        1          8   00:00:04             COMPLETED      0:0 
+194099         graph-staged        cpu        1         10   00:00:04             COMPLETED      0:0 
+194101         graph-staged        cpu        1          2   00:00:06             COMPLETED      0:0 
+194103         graph-staged        cpu        1          4   00:00:05             COMPLETED      0:0 
+194105         graph-staged        cpu        1          8   00:00:06             COMPLETED      0:0 
+194107         graph-staged        cpu        1         10   00:00:05             COMPLETED      0:0 
+194109         graph-staged        cpu        1          4   00:00:05             COMPLETED      0:0 
+194111         graph-staged        cpu        1          8   00:00:06             COMPLETED      0:0 
+194114         graph-staged        cpu        1          8   00:00:05             COMPLETED      0:0 
+194116         graph-staged        cpu        1         10   00:00:05             COMPLETED      0:0 
+194118         graph-staged        cpu        1          1   00:00:04             COMPLETED      0:0 
+194120         graph-staged        cpu        1          2   00:00:03             COMPLETED      0:0 
+194122         graph-staged        cpu        1          4   00:00:03             COMPLETED      0:0 
+194124         graph-staged        cpu        1          6   00:00:04             COMPLETED      0:0 
+194126         graph-staged        cpu        1          8   00:00:04             COMPLETED      0:0 
+194128         graph-staged        cpu        1         10   00:00:05             COMPLETED      0:0 
+194130         graph-staged        cpu        1          2   00:00:05             COMPLETED      0:0 
+194132         graph-staged        cpu        1          4   00:00:05             COMPLETED      0:0 
+194134         graph-staged        cpu        1          8   00:00:05             COMPLETED      0:0 
+194136         graph-staged        cpu        1         10   00:00:05             COMPLETED      0:0 
+194138         graph-staged        cpu        1          4   00:00:06             COMPLETED      0:0 
+194140         graph-staged        cpu        1          8   00:00:05             COMPLETED      0:0 
+194142         graph-staged        cpu        1          8   00:00:05             COMPLETED      0:0 
+194144         graph-staged        cpu        1         10   00:00:06             COMPLETED      0:0 

@@ -1,0 +1,104 @@
+{
+  "stage_directory": "D:\\HPC\\final_Project\\HPC_MPI_OpenMP\\cluster_stage_minimal",
+  "total_stage_bytes": 506671494,
+  "total_stage_mib": 483.1995906829834,
+  "format": "HPCFLOW1 v1 (32-byte header + 48-byte FlowRecord, little-endian)",
+  "tiers": [
+    {
+      "tier": "rep_500k",
+      "windows": 56,
+      "flows": 500911,
+      "benign_windows": 40,
+      "ddos_windows": 16,
+      "binary_file": "rep_500k.flows.bin",
+      "binary_bytes": 24043760,
+      "binary_sha256": "c6198b97f5db14e9b2a20eb4651bd53f4ce68744b58d566dbf67686784455a31",
+      "manifest_file": "rep_500k.windows.csv",
+      "manifest_bytes": 10859,
+      "manifest_sha256": "1f5a648461f560a7819727580ab2113f5408e7073bab078e4ac81441a34ba39b",
+      "reference_file": "rep_500k.reference.features.csv",
+      "reference_bytes": 29655,
+      "reference_sha256": "c5702b37596a5d42977e62ca1d0dc6c12b4404e98dccf41696c258dbbe84b68a",
+      "prep_seconds": 1.2445180000504479
+    },
+    {
+      "tier": "strong_10m",
+      "windows": 1305,
+      "flows": 10003107,
+      "benign_windows": 896,
+      "ddos_windows": 409,
+      "binary_file": "strong_10m.flows.bin",
+      "binary_bytes": 480149168,
+      "binary_sha256": "ff56a7ceadb912452d031ef694faec5327cc9dad205814d6a2cf571260071221",
+      "manifest_file": "strong_10m.windows.csv",
+      "manifest_bytes": 252231,
+      "manifest_sha256": "66a67159b7e6b7efdd65bcf4eb20982d3477c126a01f33744019210f1fc13d81",
+      "reference_file": "strong_10m.reference.features.csv",
+      "reference_bytes": 672435,
+      "reference_sha256": "2f44cd79e3b6b397a0183ae329757b38252ce529b03806ff0ffa7b2a68e3caa3",
+      "prep_seconds": 3.467066499986686
+    }
+  ],
+  "weak_scaling_manifests_reusing_strong_10m": [
+    {
+      "cpus": 1,
+      "manifest_file": "weak_p1.windows.csv",
+      "manifest_bytes": 252231,
+      "manifest_sha256": "50645c905ec4ef74318122c7c9ffc7a5c30ec7d415de366049246ad05e011e81",
+      "valid_windows": 398,
+      "eligible_flows": 1023558,
+      "flows_per_cpu": 1023558.0,
+      "reuses_binary": "strong_10m.flows.bin"
+    },
+    {
+      "cpus": 2,
+      "manifest_file": "weak_p2.windows.csv",
+      "manifest_bytes": 252231,
+      "manifest_sha256": "746253cb04d77f0c90be8cf9dc0f71ab4904d854bf43748d2f4654bbb10c4aa3",
+      "valid_windows": 471,
+      "eligible_flows": 2022704,
+      "flows_per_cpu": 1011352.0,
+      "reuses_binary": "strong_10m.flows.bin"
+    },
+    {
+      "cpus": 4,
+      "manifest_file": "weak_p4.windows.csv",
+      "manifest_bytes": 252231,
+      "manifest_sha256": "dd9dc587a62b51b93f874db6c2cca6f8ea53180290a0a0b30ff583f94e91c835",
+      "valid_windows": 559,
+      "eligible_flows": 4027572,
+      "flows_per_cpu": 1006893.0,
+      "reuses_binary": "strong_10m.flows.bin"
+    },
+    {
+      "cpus": 6,
+      "manifest_file": "weak_p6.windows.csv",
+      "manifest_bytes": 252231,
+      "manifest_sha256": "80ccbb49fda99bc27b31951d3dcbc9f46e19a86aa48b8be71e5eed66c221edd5",
+      "valid_windows": 772,
+      "eligible_flows": 6007367,
+      "flows_per_cpu": 1001227.8333333334,
+      "reuses_binary": "strong_10m.flows.bin"
+    },
+    {
+      "cpus": 8,
+      "manifest_file": "weak_p8.windows.csv",
+      "manifest_bytes": 252231,
+      "manifest_sha256": "249bb82ebb44ffc9b7e7cb5cad01b4584ce7d4d6fc88ff909010ae7cf65a59f1",
+      "valid_windows": 811,
+      "eligible_flows": 8075045,
+      "flows_per_cpu": 1009380.625,
+      "reuses_binary": "strong_10m.flows.bin"
+    },
+    {
+      "cpus": 10,
+      "manifest_file": "weak_p10.windows.csv",
+      "manifest_bytes": 252231,
+      "manifest_sha256": "66a67159b7e6b7efdd65bcf4eb20982d3477c126a01f33744019210f1fc13d81",
+      "valid_windows": 1305,
+      "eligible_flows": 10003107,
+      "flows_per_cpu": 1000310.7,
+      "reuses_binary": "strong_10m.flows.bin"
+    }
+  ]
+}
