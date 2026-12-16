@@ -146,7 +146,7 @@ Source: `final_Project/HPC_MPI_OpenMP/reports/dataset_audit.json` (246 KB), `fin
 
 ### Primary dataset — CIC-DDoS2019
 - Original CSVs: **19 files** (11 train in `01-12/`, 8 test in `03-11/`; present locally, gitignored). Lock file `.~lock.UDPLag.csv#` in `03-11/` is correctly skipped by `build_graph_windows.py`.
-- Intermediate cleaned Parquet: **19 flow Parquet files + 3 window Parquet files** (11 train + 7 test + 1 external `NF-CICIDS2018-v3`) under `DDoS_project_outputs/processed_full/`, documented in `dataset_audit.json`. **This directory was deleted locally and is gitignored; only `dataset_audit.json` and `checksum_manifest.sha256` survive.**
+- Intermediate cleaned Parquet: **19 flow Parquet files + 3 window Parquet files** (11 train + 7 test + 1 external `NF-CICIDS2018-v3`) under `DDoS_project_outputs/processed_full/`, documented in `dataset_audit.json`. **The directory EXISTS at the HPC root (`D:\HPC\DDoS_project_outputs\processed_full/`) and all 19 flow Parquet files match `dataset_audit.json` byte-for-byte (19/19 size cross-check). However, `dataset_audit.json` references path `final_Project/DDoS_project_outputs/processed_full`, which does NOT exist — a path mismatch in the audit JSON. The directory is NOT gitignored at the repo root (only `final_Project/DDoS_project_outputs/` is ignored), so it appears as untracked and must NOT be committed (large data).**
 - Cleaned flow rows: **89,431,605**; bytes scanned: **1,231,189,827**
 - Integrity checks: **44 / 44 pass**, 0 failures
 - Duplicates removed: 482,799 from `03-11/Syn.csv`; 628,762 from external set
@@ -421,7 +421,7 @@ Tally: 60/60. Details in `03_REQUIREMENT_VERIFICATION_REPORT.md` and `16_FINAL_P
 
 ## 20. Reproducibility Status
 
-Of 13 steps, **5 fully reproducible**; 8 blocked by deleted inputs (`01_ML_READY_DATA`, `processed_full`, `data_prepared`, `results_full`, `logs`) or smoke-mode notebook defaults. `prepare_inputs.py` cannot re-run (source Parquet deleted). Only `checksum_manifest.sha256` survives for the handover data. Two pipelines must be kept separate for any reproducibility claim.
+Of 13 steps, **5 fully reproducible**; 8 blocked by deleted inputs (`01_ML_READY_DATA`, `data_prepared`, `results_full`, `logs` under `final_Project/`) or smoke-mode notebook defaults. **Important correction:** `processed_full` is NOT lost — the cleaned Parquet + window Parquet data EXISTS intact at `D:\HPC\DDoS_project_outputs\processed_full/` (all 19 flow files match `dataset_audit.json` byte-for-byte). However, `dataset_audit.json` references path `final_Project/DDoS_project_outputs/processed_full`, which does NOT exist — a path mismatch in the audit JSON. `prepare_inputs.py` requires `dataset_root/flows/*.parquet`, so re-running requires pointing it at the correct root path. Only `checksum_manifest.sha256` survives for the handover data. Two pipelines must be kept separate for any reproducibility claim.
 
 ---
 
@@ -432,6 +432,7 @@ Of 13 steps, **5 fully reproducible**; 8 blocked by deleted inputs (`01_ML_READY
 - `.pptx` and `*_Simple*.docx` gitignored (recovered text in `_reference/*.txt`).
 - Large raw zips and capture folders gitignored (appropriate).
 - `.gitignore` has broad `derived/*_predictions.csv` and `derived/representative_benchmarks/` exclusions — reasonable for noisy generated outputs.
+- **Untracked large data at repo root:** `DDoS_project_outputs/` (containing the intact `processed_full/` cleaned Parquet data) is **not** gitignored at the root level (only `final_Project/DDoS_project_outputs/` is ignored). It appears as untracked and must NOT be committed. `dataset_audit.json` references path `final_Project/DDoS_project_outputs/processed_full`, which does NOT exist — a path mismatch versus the actual root location. Consider adding `DDoS_project_outputs/` to `.gitignore` for consistency.
 - No secrets, keys, or credentials found (scan of README/report/manifest clean).
 - **Cleanup actions taken (Phase C/D):** No tracked files were deleted, moved, or rewritten. Rationale: the tracked tree contains no build/cache/temp artifacts (all are gitignored); every tracked file is source code, documentation, or validation evidence. Per MASTER TASK rules 1–5, preservation is preferred. The cleanup manifest classifies every file and records "PRESERVE" as the proposed action for all 343 files; 9 files are flagged "Duplicate / superseded" (handover cpp snapshot, PNG plot renders, multi-format benchmark renderings) but retained because they are evidence and their removal is not high-confidence-safe.
 - **Changed files (cleanup branch `audit/synopsis-compliance-cleanup-2026-12-16`):**
