@@ -104,3 +104,20 @@ Measured on deterministic `HPCFLOW1` workloads at constant `250,000` flows/threa
 2. Compile with `module load compiler/gcc/12.3 compiler/openmpi/4.1.5 && bash scripts/compile_cluster.sh`.
 3. Validate `sbatch --test-only` and submit `run_seq.slurm`, `run_openmp_scaling.slurm`, `run_mpi.slurm`, `run_hybrid.slurm`, `run_hybrid_4x2.slurm`, and `run_scaling.slurm`.
 4. Run `python3 python/validate_cluster_matrix.py` and `python3 python/summarize_cluster_benchmarks.py` on returned outputs.
+
+---
+
+## 15. Storage-Minimal PARAM Rudra Staging Workflow (Prepared & Locally Verified; Cluster Execution Pending User Logs)
+
+To complete Sequential, OpenMP, Pure MPI, and Hybrid MPI+OpenMP cluster benchmarking under `/home` storage constraints (~`3.8 GB` recently free; `/scratch` non-writable) without requesting extra quota or regenerating intermediate CSVs:
+
+1. **Local vs. Remote Hash Audit (`python/build_remote_cleanup_manifest.py`):** Computed SHA-256 checksums for all `9` CSVs under `D:\HPC\DDoS Dataset` (`15,533,594,390` bytes / `14.47 GiB`), emitted `reports/local_representative_csv_hashes.json` and `reports/remote_cleanup_manifest.csv`, and documented explicit read-only remote verification + conditional cleanup commands (preserving `current_30_feature_smoke`, legacy logs/results/code).
+2. **Storage-Minimal `HPCFLOW1` Staging (`python/prepare_tiered_benchmarks.py`):** Generated binary inputs directly from `D:\HPC\DDoS_project_outputs\processed_full` via DuckDB into `cluster_stage_minimal/` (`506,671,494` bytes / `483.20 MiB` total stage dir; `506,744,844` bytes / `483.27 MiB` uncompressed with code/scripts, packed into `param_rudra_staged_bundle.tar.gz` at `35,708,651` bytes / `34.05 MiB`, SHA-256 `85bd2e913033164e3dfa8a2b7877f023dcb388b6906b42f62e09c8a72e581968`):
+   - **Tier 1 (`rep_500k`):** `56` windows (`40` benign + `16` DDoS), `500,911` flows (`24,043,760` bytes).
+   - **Tier 2 (`strong_10m`):** `1,305` windows (`896` benign + `409` DDoS), `10,003,107` flows (`480,149,168` bytes).
+   - **Weak Scaling (`weak_p1`, `weak_p2`, `weak_p4`, `weak_p6`, `weak_p8`, `weak_p10`):** 6 manifest CSVs (`252,231` bytes each) reusing the single `strong_10m.flows.bin` binary with zero duplicated binary data (`~1.0M` eligible flows/CPU across `398` to `1,305` valid windows).
+3. **Local Correctness & Subset-Parity Verification (Completed):**
+   - `graph_processor.exe` Seq + OpenMP (`2, 4, 6T`) on `rep_500k` and OpenMP (`4, 6T`) on `strong_10m` matched `*.reference.features.csv` with `max_abs_float_error = 0.0`.
+   - `weak_p1`, `weak_p2`, `weak_p4`, `weak_p6` executed reusing `strong_10m.flows.bin`, and `compare_feature_outputs.py --allow-subset` verified `weak_p4` (`559` valid windows, `16,770` features) against `strong_10m.reference.features.csv` with `max_abs_float_error = 0.0`.
+   - Independent NetworkX validation (`validate_features.py`) passed on all `56` windows of `rep_500k` and `100` sampled windows of `strong_10m` (`max_abs_float_error = 3.638e-12`).
+4. **Cluster Execution Status — PENDING:** Manual copy-paste transfer, compilation, `sbatch --test-only`, and SLURM execution commands for `slurm/run_staged_benchmark.slurm` (3 repetitions, auto-parity verification + redundant `.features.csv` pruning via `KEEP_OUTPUTS=0`) are documented in `reports/PARAM_RUDRA_STORAGE_MINIMAL_GUIDE.md`. Cluster strong/weak speedup tables remain **PENDING** until the user executes the commands and returns `results_cluster_staged.tar.gz`.

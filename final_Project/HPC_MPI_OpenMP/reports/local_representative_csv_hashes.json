@@ -1,0 +1,69 @@
+{
+  "total_bytes": 15533594390,
+  "total_gib": 14.466787120327353,
+  "files": [
+    {
+      "relative_path": "01-12/DrDoS_DNS.csv",
+      "bytes": 2133307948,
+      "sha256": "eee1a2cf10be29129f00930e250236c237b97d2941e8cea766006db82047df83",
+      "local_path": "D:\\HPC\\DDoS Dataset\\01-12\\DrDoS_DNS.csv",
+      "remote_path": "/home/amitkumar/hpc_cluster/data/representative_subset/01-12/DrDoS_DNS.csv"
+    },
+    {
+      "relative_path": "01-12/DrDoS_MSSQL.csv",
+      "bytes": 1889181756,
+      "sha256": "534ebd8bb98a571b6e0a65a65091cb22b09156fa4db82e5752a92df02ea5402b",
+      "local_path": "D:\\HPC\\DDoS Dataset\\01-12\\DrDoS_MSSQL.csv",
+      "remote_path": "/home/amitkumar/hpc_cluster/data/representative_subset/01-12/DrDoS_MSSQL.csv"
+    },
+    {
+      "relative_path": "01-12/DrDoS_NetBIOS.csv",
+      "bytes": 1697479829,
+      "sha256": "b0dbf6d712a021380cade45f753531a5860d0bfd4d338b4013ea5566d968329e",
+      "local_path": "D:\\HPC\\DDoS Dataset\\01-12\\DrDoS_NetBIOS.csv",
+      "remote_path": "/home/amitkumar/hpc_cluster/data/representative_subset/01-12/DrDoS_NetBIOS.csv"
+    },
+    {
+      "relative_path": "01-12/DrDoS_SNMP.csv",
+      "bytes": 2172579815,
+      "sha256": "a74a411a37fbb1a4d4acd20bb8a7e93714992e34d9fb08b3b2c5e1795c867eb7",
+      "local_path": "D:\\HPC\\DDoS Dataset\\01-12\\DrDoS_SNMP.csv",
+      "remote_path": "/home/amitkumar/hpc_cluster/data/representative_subset/01-12/DrDoS_SNMP.csv"
+    },
+    {
+      "relative_path": "01-12/DrDoS_UDP.csv",
+      "bytes": 1506039371,
+      "sha256": "85c54bf54f987586e1d8da14b76d1167baa4636755cae24e648067e5242d679a",
+      "local_path": "D:\\HPC\\DDoS Dataset\\01-12\\DrDoS_UDP.csv",
+      "remote_path": "/home/amitkumar/hpc_cluster/data/representative_subset/01-12/DrDoS_UDP.csv"
+    },
+    {
+      "relative_path": "03-11/MSSQL.csv",
+      "bytes": 2386225228,
+      "sha256": "d13cf30e7b987f7e916c54643f2e03dd4c31fc4b2051be175d5ee83d392d8f88",
+      "local_path": "D:\\HPC\\DDoS Dataset\\03-11\\MSSQL.csv",
+      "remote_path": "/home/amitkumar/hpc_cluster/data/representative_subset/03-11/MSSQL.csv"
+    },
+    {
+      "relative_path": "03-11/Portmap.csv",
+      "bytes": 78611080,
+      "sha256": "d0148da21f3c645b32b21b59386721eddd497a16e3de4e2950391e575fca2e28",
+      "local_path": "D:\\HPC\\DDoS Dataset\\03-11\\Portmap.csv",
+      "remote_path": "/home/amitkumar/hpc_cluster/data/representative_subset/03-11/Portmap.csv"
+    },
+    {
+      "relative_path": "03-11/Syn.csv",
+      "bytes": 1877372065,
+      "sha256": "603648e7c56e9232b6d647470dc01b6451502c594a4ebf235b45103edb5e545a",
+      "local_path": "D:\\HPC\\DDoS Dataset\\03-11\\Syn.csv",
+      "remote_path": "/home/amitkumar/hpc_cluster/data/representative_subset/03-11/Syn.csv"
+    },
+    {
+      "relative_path": "03-11/UDP.csv",
+      "bytes": 1792797298,
+      "sha256": "27e262e851f12a5fc29cd433fec53a63e9e8fc3cfdc1a1d78f77995bd175a59b",
+      "local_path": "D:\\HPC\\DDoS Dataset\\03-11\\UDP.csv",
+      "remote_path": "/home/amitkumar/hpc_cluster/data/representative_subset/03-11/UDP.csv"
+    }
+  ]
+}
