@@ -61,6 +61,7 @@ derived/cpp_openmp_*_v*.csv
 derived/hpc_benchmark_v*.csv
 derived/hpc_repeat_v*.csv
 derived/representative_benchmarks/
+final_Project/HPC_MPI_OpenMP/reports/e2e_validation_report.json
 
 # Local-only docs/archives
 *.pptx
