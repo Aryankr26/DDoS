@@ -18,6 +18,7 @@ final_Project/HPC_MPI_OpenMP/build/
 final_Project/HPC_MPI_OpenMP/data_prepared/
 final_Project/HPC_MPI_OpenMP/data_prepared_*/
 final_Project/HPC_MPI_OpenMP/cluster_stage_minimal/
+final_Project/HPC_MPI_OpenMP/gpu_stage/*.csv.gz
 final_Project/HPC_MPI_OpenMP/logs/
 final_Project/HPC_MPI_OpenMP/results_full/
 final_Project/HPC_MPI_OpenMP/outputs/
@@ -71,3 +72,15 @@ derived/representative_benchmarks/
 Thumbs.db
 .vscode/
 .idea/
+
+# Secrets and local config (multi-device safety - never commit credentials)
+.env
+.env.local
+.env.production
+*.local.*
+!.env.example
+
+# Jupyter notebooks
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+checkpoints/

@@ -41,9 +41,38 @@ ML_RESULTS_DIR = PROJECT_ROOT / "results_local_scaling" / "ml"
 MODELS_DIR = ML_RESULTS_DIR / "models"
 HANDOVER_V2_DIR = FINAL_PROJECT_DIR / "HPC_FINAL_HANDOVER_V2"
 HPC_BENCH_DIR = HANDOVER_V2_DIR / "03_HPC_BENCHMARKS"
+CLUSTER_ANALYSIS_DIR = PROJECT_ROOT / "reports" / "cluster_analysis"
+CLUSTER_GPU_DIR = PROJECT_ROOT / "results_cluster" / "ml_gpu"
 GRAPH_OUT_DIR = HANDOVER_V2_DIR / "02_GRAPH_OUTPUTS"
 VAL_REPORTS_DIR = HANDOVER_V2_DIR / "05_VALIDATION_REPORTS"
 LEGACY_RESULTS_CSV = REPO_ROOT / "derived" / "cross_capture_results.csv"
+
+
+@st.cache_data(show_spinner=False)
+def discover_latest_cuda_gpu_run() -> dict[str, str] | None:
+    """Locate the latest genuine CUDA run under results_cluster/ml_gpu/."""
+    if not CLUSTER_GPU_DIR.exists():
+        return None
+    candidates = sorted(CLUSTER_GPU_DIR.glob("job_*/cuda/ml_gpu_results.csv"))
+    for res_csv in reversed(candidates):
+        cuda_dir = res_csv.parent
+        meta_path = cuda_dir / "run_metadata.json"
+        if not meta_path.is_file():
+            continue
+        try:
+            meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        if meta.get("cuda_available") and meta.get("device_actual") == "cuda":
+            cpu_csv = cuda_dir.parent / "cpu_pytorch" / "ml_gpu_results.csv"
+            val_json = cuda_dir / "gpu_validation_report.json"
+            return {
+                "cuda_csv": str(res_csv),
+                "cuda_meta": str(meta_path),
+                "cpu_csv": str(cpu_csv) if cpu_csv.is_file() else "",
+                "val_json": str(val_json) if val_json.is_file() else "",
+            }
+    return None
 
 FLOW_FEATURES = [
     "flow_count", "total_packets", "total_bytes", "mean_packets", "std_packets", "max_packets",
@@ -508,14 +537,38 @@ elif page == "4. ML Model Evaluation":
 
         if df_gpu_res is not None:
             st.divider()
-            st.subheader("PyTorch MLP Results & Transfer Overhead")
+            st.subheader("PyTorch MLP — Local CPU Verification vs. PARAM Rudra A100 CUDA")
+            cuda_run = discover_latest_cuda_gpu_run()
+            if cuda_run is not None:
+                df_cuda = load_csv(cuda_run["cuda_csv"])
+                meta_cuda = load_json(cuda_run["cuda_meta"])
+                val_cuda = load_json(cuda_run["val_json"]) if cuda_run["val_json"] else None
+                gpu_name = (meta_cuda or {}).get("cuda_properties", {}).get("cuda_device_name", "NVIDIA CUDA GPU")
+                st.success(f"**Verified PARAM Rudra CUDA Execution (`{gpu_name}`)**")
+                if df_cuda is not None:
+                    show_cols = [
+                        c for c in [
+                            "feature_set", "train_split", "test_split", "device", "cuda_device_name",
+                            "accuracy", "precision_ddos", "recall_ddos", "f1_ddos", "fpr", "pr_auc", "roc_auc",
+                            "training_seconds", "inference_seconds", "h2d_seconds", "d2h_seconds",
+                            "end_to_end_seconds", "gpu_peak_mb",
+                        ] if c in df_cuda.columns
+                    ]
+                    st.dataframe(df_cuda[show_cols], width="stretch")
+                if val_cuda and val_cuda.get("cpu_vs_gpu_comparison"):
+                    st.caption("Same-Node CPU vs. A100 CUDA PyTorch Comparison")
+                    st.dataframe(pd.DataFrame(val_cuda["cpu_vs_gpu_comparison"]), width="stretch")
+            else:
+                st.warning(
+                    "**PARAM Rudra NVIDIA A100 CUDA Execution: PENDING**\n\n"
+                    "No verified CUDA run exists under `results_cluster/ml_gpu/job_*/cuda/` yet. "
+                    "Below is ONLY the local Windows CPU fallback verification (`cuda_available=False`, `gpu_peak_mb=0.0`); "
+                    "it is NOT GPU performance evidence."
+                )
+
             devices = sorted(df_gpu_res["device"].unique().tolist())
             if devices == ["cpu"]:
-                st.info(
-                    "Note: Local machine has no CUDA GPU (`cuda_available=False`), so `train_ml_gpu.py` "
-                    "executed on `device=cpu` to verify architecture, H2D/D2H instrumentation, and quality parity. "
-                    "Actual NVIDIA A100 CUDA execution on PARAM Rudra (`slurm/run_gpu_mlp.slurm`) is **PENDING**."
-                )
+                st.caption("Local CPU PyTorch Verification (`results_local_scaling/ml/ml_gpu_results.csv`, `device=cpu`)")
             st.dataframe(
                 df_gpu_res[
                     ["train_split", "test_split", "device", "accuracy", "precision_ddos",
@@ -615,25 +668,57 @@ elif page == "5. HPC Performance Comparison":
                 st.dataframe(df_raw, width="stretch")
 
     st.divider()
-    st.subheader("B. PARAM Rudra Cluster Status (Pipeline B MPI / Hybrid / GPU)")
-    task_status = load_json(str(VAL_REPORTS_DIR / "final_task_status.json"))
-    if task_status is not None:
-        st.warning(
-            "**PARAM Rudra Full/Representative MPI & Hybrid Scaling: BLOCKED by Storage**\n\n"
-            f"- Shared `/home`: `{task_status['storage_blocker']['home_free_observed_2026_12_15']}` free (100% full).\n"
-            f"- `/scratch`: `{task_status['storage_blocker']['scratch_filesystem']}`.\n"
-            "- **Verified Rudra Smoke Jobs (`COMPLETED 0:0`, `max_abs_float_error = 0.0`):** "
-            f"{', '.join(task_status['verified_cluster_smoke_jobs']['completed_jobs'])} on node `rdcn20` (smoke parity only, not scaling evidence)."
+    st.subheader("B. PARAM Rudra Cluster Results (Pipeline B — Single Node rdcn20, 1..10 CPUs)")
+    df_cluster_strong = load_csv(str(CLUSTER_ANALYSIS_DIR / "HPC_STRONG_SCALING.csv"))
+    df_cluster_weak = load_csv(str(CLUSTER_ANALYSIS_DIR / "HPC_WEAK_SCALING.csv"))
+    df_cluster_par = load_csv(str(CLUSTER_ANALYSIS_DIR / "HPC_PARITY_SUMMARY.csv"))
+
+    if df_cluster_strong is not None and not df_cluster_strong.empty:
+        st.success(
+            "**Verified Single-Node PARAM Rudra Campaign (`rdcn20`, 34 Jobs × 3 Reps = 102/102 Parity PASS, max err = 0.0)**\n\n"
+            "- Hardware: `2 × Intel Xeon Gold 6240R @ 2.40GHz`, GCC `12.3.0`, Open MPI `4.1.5`, `nodes=1` (single-node).\n"
+            "- Multi-node (`nodes >= 2`) and full `89.4M`-flow cluster runs were NOT executed (`MaxTRESPerJob cpu=10`, shared `/home` cap)."
         )
+        tab_cs, tab_cw, tab_cp = st.tabs(["Strong Scaling (strong_10m, 10M flows)", "Weak Scaling (~1M flows/CPU)", "Parity (102/102)"])
+        with tab_cs:
+            st.dataframe(df_cluster_strong, width="stretch")
+            ver_s = df_cluster_strong[df_cluster_strong["status"] == "VERIFIED"].copy()
+            if not ver_s.empty:
+                sp_cl = (
+                    alt.Chart(ver_s)
+                    .mark_line(point=True)
+                    .encode(
+                        x=alt.X("allocated_cores:Q", title="Allocated CPUs (Single Node)"),
+                        y=alt.Y("speedup_e2e_mean:Q", title="C++ E2E Mean Speedup vs Sequential 1-CPU"),
+                        color=alt.Color("mode:N", title="Mode"),
+                        tooltip=["config_id", "mode", "ranks", "threads_per_rank", "mean_total_wall_s", "speedup_e2e_mean", "mean_launcher_overhead_s"],
+                    )
+                    .properties(height=320, title="PARAM Rudra Strong Scaling Speedup (rdcn20, Single Node)")
+                )
+                st.altair_chart(sp_cl, width="stretch")
+        with tab_cw:
+            if df_cluster_weak is not None:
+                st.caption("Note: `weak_p8` has coarser windows (`+287%` mean window flows, `47.35%` DDoS vs `25.63%` at `P=1`) and all tiers share the 480 MB binary cache.")
+                st.dataframe(df_cluster_weak, width="stretch")
+        with tab_cp:
+            if df_cluster_par is not None:
+                st.dataframe(df_cluster_par, width="stretch")
+    else:
+        task_status = load_json(str(VAL_REPORTS_DIR / "final_task_status.json"))
+        if task_status is not None:
+            st.warning(
+                "Cluster analysis CSVs not found under `reports/cluster_analysis/`. "
+                f"Earlier verified Rudra smoke jobs: {', '.join(task_status['verified_cluster_smoke_jobs']['completed_jobs'])}."
+            )
 
-    sacct_path = VAL_REPORTS_DIR / "cluster_execution_evidence" / "sacct_smoke_jobs.psv"
-    if sacct_path.exists():
-        sacct_df = pd.read_csv(sacct_path, sep="|")
-        st.dataframe(sacct_df[sacct_df["JobID"].astype(str).str.fullmatch(r"\d+")], width="stretch")
-
-    with st.expander("C. Historical Pipeline A GPU Graph Aggregation (Legacy 19-Column Reference Only)"):
+    with st.expander("C. PARAM Rudra A100 CUDA MLP Status & Historical Pipeline A Reference"):
+        cuda_run_p5 = discover_latest_cuda_gpu_run()
+        if cuda_run_p5 is not None:
+            st.dataframe(load_csv(cuda_run_p5["cuda_csv"]), width="stretch")
+        else:
+            st.info("Pipeline B PyTorch CUDA MLP on PARAM Rudra A100 (`slurm/run_gpu_mlp.slurm`) is currently **PENDING** cluster execution.")
         st.caption(
-            "Historical job `191563` on PARAM Rudra A100 80 GB (`rdgpu01`): legacy 19-column raw-CSV graph aggregation "
+            "Legacy Pipeline A (job `191563`, A100 80 GB `rdgpu01`): 19-column raw-CSV graph aggregation "
             "processed 36,062,303 flows / 5,530 windows in 30.281 s vs 32.608 s CPU (`1.077x`). Not interchangeable with Pipeline B."
         )
 
