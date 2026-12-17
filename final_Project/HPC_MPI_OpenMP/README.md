@@ -156,8 +156,10 @@ The machine-readable current state is
 The current completion checkpoint is
 [`reports/FINAL_PROJECT_STATUS.md`](reports/FINAL_PROJECT_STATUS.md).
 Automated storage-minimal PARAM Rudra execution (`scripts/run_cluster_benchmarks.sh`, `slurm/run_staged_benchmark.slurm`) and post-run aggregation/plotting (`python/analyze_staged_cluster_results.py`) are documented in
-[`reports/PARAM_RUDRA_STORAGE_MINIMAL_GUIDE.md`](reports/PARAM_RUDRA_STORAGE_MINIMAL_GUIDE.md) and
-[`reports/HPC_STAGE_COMPLETION_REPORT.md`](reports/HPC_STAGE_COMPLETION_REPORT.md).
+[`reports/PARAM_RUDRA_STORAGE_MINIMAL_GUIDE.md`](reports/PARAM_RUDRA_STORAGE_MINIMAL_GUIDE.md),
+[`reports/HPC_STAGE_COMPLETION_REPORT.md`](reports/HPC_STAGE_COMPLETION_REPORT.md),
+[`reports/PARAM_RUDRA_GPU_RUNBOOK.md`](reports/PARAM_RUDRA_GPU_RUNBOOK.md), and
+[`reports/GPU_MLP_EXPERIMENT_REPORT.md`](reports/GPU_MLP_EXPERIMENT_REPORT.md).
 Local Windows timings
 are not PARAM cluster performance results and must not be used as cluster
 speedup claims.
