@@ -24,6 +24,7 @@ import argparse
 import csv
 import json
 import math
+import sys
 import time
 from pathlib import Path
 from typing import Any
@@ -239,6 +240,9 @@ def main() -> None:
     args = parser.parse_args()
 
     features_csv = args.features_csv.resolve()
+    if not features_csv.is_file():
+        print(f"ERROR: features CSV not found: {features_csv}", file=sys.stderr)
+        sys.exit(1)
     results_dir = args.results_dir.resolve()
     results_dir.mkdir(parents=True, exist_ok=True)
     models_dir = results_dir / "models"
